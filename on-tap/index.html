@@ -534,8 +534,8 @@ function setMe(n,p){const h=CG.hvEnsure(S.me&&S.me.sid,n,p);S.me={sid:h.sid,code
 function conn(){
   const back=`<button class="back" data-go="home">← Ôn tập truyền thống</button>`;
   if(!CG)return `<div class="stack">${back}<p>Tính năng kết nối chưa sẵn sàng.</p></div>`;
-  if(CG.cloud&&(!CG.ready||V.wait)){CG.wake().then(()=>{if(V.v==="conn")render()},()=>{if(V.v==="conn"){V.cgErr=1;render()}});
-    return `<div class="stack">${back}<h2>Kết nối giáo viên</h2><p class="note">${V.cgErr?"Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại.":"Đang kết nối máy chủ…"}</p>${V.cgErr?'<button class="btn full" data-go="conn">Thử lại</button>':""}</div>`}
+  if(CG.cloud&&(!CG.ready||V.wait)){if(!V.cgErr)CG.wake().then(()=>{if(V.v==="conn")render()},e=>{if(V.v==="conn"){V.cgErr=(e&&(e.code||e.message))||1;render()}});
+    return `<div class="stack">${back}<h2>Kết nối giáo viên</h2><p class="note">${V.cgErr?"Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại."+(V.cgErr!==1?" (mã lỗi: "+esc(String(V.cgErr))+")":""):"Đang kết nối máy chủ…"}</p>${V.cgErr?'<button class="btn full" data-go="conn">Thử lại</button>':""}</div>`}
   if(V.offer)return consent();
   if(S.me&&!CG.hvOf(S.me.sid)){setMe(S.me.name,S.me.phone);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
   const me=S.me;
