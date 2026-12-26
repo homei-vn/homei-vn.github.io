@@ -368,7 +368,7 @@ function home(){
     <p class="note" style="margin:0"><span style="color:var(--ok)">●</span> Đúng ${s.ok} &nbsp; <span style="color:var(--red)">●</span> Sai ${s.ng} &nbsp; ● Chưa làm ${s.tot-w}</p></div>
   ${connCard()}${CG?home2():""}
   <div class="tiles">${TILE.map(([id,t,c,f])=>`<button class="tile" style="background:${c};color:${f}" data-tile="${id}">${id==="liet"&&isA()?"20 câu điểm liệt":t}<small>${sub(id,cfg)}</small></button>`).join("")}</div>
-  <p class="note">Đề thi hiện hành (đến hết 28/02/2027): hạng ${S.hang} gồm ${cfg.n} câu, ${cfg.t} phút, đúng từ ${cfg.pass} câu và không sai câu điểm liệt.${isA()?" Hạng A1, A dùng bộ 250 câu theo Công văn 2262/CSGT-P5.":""}</p>
+  
   </div>`;
 }
 function sub(id,cfg){
