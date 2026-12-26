@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tiến độ học lái</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--g:#0F4C3F;--g2:#EEF5F2;--o:#E8692C;--o2:#FFF4EC;--ink:#17231F;--mut:#5B6762;--bg:#F5F2EC;--line:#EFEBE4;--red:#C23B3B;--ok:#1E6B43}
+*{box-sizing:border-box}
+body{margin:0;background:#DCD6CC;font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--ink)}
+.app{max-width:480px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:40px}
+.top{background:var(--g);color:#fff;padding:20px 16px 18px;border-radius:0 0 24px 24px}
+.top h1{margin:4px 0 2px;font-size:24px}
+.wrap{padding:14px 16px 0}
+h2{font-size:15px;margin:6px 2px 8px}
+.card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.row{display:flex;align-items:center;gap:10px}.sb{justify-content:space-between}
+.sm{font-size:13px}.muted{color:var(--mut)}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.bar i{display:block;height:8px;border-radius:4px}
+.li{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}.li:last-child{border-bottom:0}
+.btn{height:46px;border-radius:12px;border:0;background:var(--g);color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;flex:1}
+.btn.l{background:#fff;color:var(--ink);border:1px solid #E2DCD2}
+.tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:var(--g2);color:var(--g)}
+.empty{text-align:center;color:var(--mut);padding:16px 0;font-size:14px}
+</style>
+</head>
+<body>
+<main class="app" id="app"><div class="wrap"><p class="muted">Đang mở…</p></div></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+'use strict';
+/* Bản thử: đọc dữ liệu của giáo viên lưu trên cùng máy. Bản thật: đọc từ máy chủ theo mã trong link. */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Math.round(+n||0).toLocaleString('vi-VN'),money=n=>nf(n)+'đ';
+const fd=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
+const TODAY=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const WD=['Chủ nhật','Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7'],wd=d=>WD[new Date(d+'T12:00').getDay()];
+const KIND={sa:'Sa hình',dat:'DAT đường',dem:'DAT ban đêm',at:'Xe tự động'};
+const TGT={B1:[810,20],B2:[810,20],B:[810,20],C1:[825,24],C:[825,24]};
+const ST={moi:'Mới nhận hồ sơ',hoc:'Đang học',thi:'Sẵn sàng thi',do:'Đã thi đỗ',dung:'Tạm dừng'};
+const m2p=m=>m==null?'':Math.floor(m/60)+' giờ '+String(m%60).padStart(2,'0')+' phút';
+function draw(){
+ let D=window.SD||null;
+ const t=new URLSearchParams(location.search).get('t');
+ const h=D&&t&&(D.hv||[]).find(x=>x.tok===t);
+ const app=document.getElementById('app');
+ if(!h){app.innerHTML=`<div class="top"><h1>Không mở được</h1><div class="sm">Link này không đúng hoặc đã được thầy/cô đổi.</div></div><div class="wrap"><p class="muted">Hỏi lại thầy/cô link mới nhé.</p></div>`;return}
+ const me=D.me||{},xe=id=>(D.xe||[]).find(x=>x.id===id),tpOf=id=>(D.tp||[]).find(x=>x.id===id),tp=h.gv&&tpOf(h.gv);
+ const tg=TGT[h.hang]||TGT.B2,km=+h.dat||0,pk=Math.min(100,km/tg[0]*100),gm=h.datM,pg=gm!=null?Math.min(100,gm/(tg[1]*60)*100):null;
+ const up=(D.ca||[]).filter(k=>k.hv===h.id&&k.st==='len'&&k.date>=TODAY()).sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start)).slice(0,6);
+ const done=(D.ca||[]).filter(k=>k.hv===h.id&&k.st==='xong').length;
+ let lt='';try{const C=window.CONG,ls=C&&C.myLinks('gv_me').find(l=>l.hvLocal===h.id);if(ls&&ls.prog){const p=ls.prog,e=p.ex[p.ex.length-1];lt=`<div class="row sb"><span>Câu đã làm</span><b>${p.ok+p.ng}/${p.tot}</b></div><div class="bar"><i style="width:${p.tot?(p.ok+p.ng)/p.tot*100:0}%;background:var(--o)"></i></div><div class="sm muted" style="margin-top:8px">${e?`Thi thử gần nhất ${e.sc}/${e.n} · ${e.pass?'đạt':'chưa đạt'}`:'Chưa thi thử'}${p.lietSai?` · đang sai ${p.lietSai} câu điểm liệt`:''}</div>`}}catch(e){}
+ const paid=D.thu?D.thu.filter(z=>z.hv===h.id).reduce((x,z)=>x+z.amt,0):(+h.paid||0);h.paid=paid;const debt=(+h.fee||0)-paid;
+ app.innerHTML=`<div class="top"><div class="sm" style="color:#CFE3DC">Tiến độ học lái · hạng ${esc(h.hang)}</div><h1>${esc(h.name)}</h1><span class="tag" style="background:rgba(255,255,255,.16);color:#fff">${ST[h.status]||''}</span></div>
+ <div class="wrap"><h2>Lịch học sắp tới</h2><div class="card" style="padding:2px 14px">${up.map(k=>`<div class="li"><div style="width:62px"><b>${esc(k.start)}</b><div class="sm muted">${esc(k.end)}</div></div><div style="flex:1"><b>${wd(k.date)}, ${fd(k.date)}</b><div class="sm muted">${KIND[k.kind]||''} · ${xe(k.xe)?'xe '+esc(xe(k.xe).plate):'xe của thầy'}${k.gv&&tpOf(k.gv)?' · thầy '+esc(tpOf(k.gv).name.split(' ').slice(-1)[0]):''}</div></div></div>`).join('')||'<div class="empty">Chưa có lịch. Thầy/cô sẽ xếp và báo bạn.</div>'}</div></div>
+ <div class="wrap"><h2>Quãng đường DAT</h2><div class="card"><div class="row sb"><span>Km đã chạy</span><b>${nf(km)}/${tg[0]} km</b></div><div class="bar"><i style="width:${pk}%;background:var(--g)"></i></div>${pg!=null?`<div class="row sb" style="margin-top:12px"><span>Thời gian</span><b>${m2p(gm)} / ${tg[1]} giờ</b></div><div class="bar"><i style="width:${pg}%;background:var(--g)"></i></div>`:''}<div class="sm muted" style="margin-top:8px">Đã học ${done} ca. ${km>=tg[0]?'Đã đủ km DAT.':'Còn '+nf(tg[0]-km)+' km.'}</div></div></div>
+ <div class="wrap"><h2>Lý thuyết</h2><div class="card">${lt||`<div class="sm">Ôn 600 câu và thi thử trong app ôn tập. Kết nối với thầy/cô để thầy/cô theo dõi tiến độ.</div><a class="btn l" style="margin-top:10px;width:100%" href="on-tap/">Mở app ôn tập ›</a>`}</div></div>
+ ${h.hideFee?'':`<div class="wrap"><h2>Học phí</h2><div class="card"><div class="row sb"><span>Đã đóng</span><b>${money(h.paid)}</b></div><div class="row sb" style="margin-top:6px"><span>${debt>0?'Còn lại':'Tổng'}</span><b style="color:${debt>0?'var(--red)':'var(--ok)'}">${debt>0?money(debt):money(h.fee)+' · đã đủ'}</b></div></div></div>`}
+ ${tp?`<div class="wrap"><h2>Thầy dạy chính</h2><div class="card"><b>${esc(tp.name)}</b><div class="sm muted">${esc(tp.phone||'')}</div><div class="row" style="margin-top:10px"><a class="btn" href="tel:${esc(String(tp.phone||'').replace(/\s/g,''))}">Gọi thầy</a><a class="btn l" href="https://zalo.me/${esc(String(tp.phone||'').replace(/\D/g,''))}" target="_blank" rel="noopener">Zalo</a></div></div></div>`:''}
+ <div class="wrap"><h2>${tp?'Chủ xe':'Giáo viên'}</h2><div class="card"><b>${esc(me.name||'')}</b><div class="sm muted">${esc(me.phone||'')}</div><div class="row" style="margin-top:10px"><a class="btn" href="tel:${esc(String(me.phone||'').replace(/\s/g,''))}">Gọi thầy/cô</a><a class="btn l" href="https://zalo.me/${esc(String(me.phone||'').replace(/\D/g,''))}" target="_blank" rel="noopener">Zalo</a></div></div></div>
+ <p class="sm muted" style="text-align:center;padding:16px">Trang chỉ xem. Thông tin do giáo viên cập nhật.</p>`;
+}
+(async()=>{const t=new URLSearchParams(location.search).get('t');
+ try{firebase.initializeApp({apiKey:"AIzaSyCmwUuU8lltzJ-peszYsOtQ5v8nF1BGGpw",authDomain:"homei-12.firebaseapp.com",projectId:"homei-12",storageBucket:"homei-12.firebasestorage.app",messagingSenderId:"53939645811",appId:"1:53939645811:web:31d8c59db52f8b108ea906"});
+  if(t&&/^[a-z0-9]{6,20}$/i.test(t)){const s=await firebase.firestore().doc('share/'+t).get();if(s.exists)window.SD=JSON.parse(s.data().d)}}
+ catch(e){document.getElementById('app').innerHTML='<div class="top"><h1>Chưa mở được</h1><div class="sm">Kiểm tra mạng rồi tải lại trang.</div></div>';return}
+ draw()})();
+</script>
+</body>
+</html>
