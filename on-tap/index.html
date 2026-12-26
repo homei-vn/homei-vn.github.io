@@ -82,6 +82,17 @@ h3{font-size:18px;font-weight:700}
 .prow.done .n{background:var(--ok)}
 .prow .t{flex:1}
 .prow .t b{display:block;font-weight:600;line-height:1.3}
+/* trang chủ gọn: thấy được ô học ngay khi mở app */
+.hm>*+*{margin-top:10px}
+.hm .chip{min-height:40px;min-width:50px;padding:4px 10px}
+.hm .chips{gap:8px}
+.hm .pg{padding:12px 14px}.hm .pg>*+*{margin-top:6px}
+.hm .mini{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.hm .mini>*{margin:0;padding:10px 12px;min-height:0;gap:10px;border-radius:14px;font:inherit;color:inherit;text-align:left}
+.hm .mini .ic{font-size:18px}.hm .mini .n{width:28px;height:28px;font-size:13px}
+.hm .mini .t>span,.hm .mini .note{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-size:12px}
+.hm .mini b{font-size:14px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.hm .mini .cg>span:last-child{display:none}
 .prow .bar{margin-top:6px}
 .sec h4{margin:0 0 4px;font-size:13px;color:var(--mute);font-weight:700}
 .sec p{margin:0}
@@ -378,16 +389,14 @@ function lock(){return `<div class="stack"><button class="back" data-go="home">�
   <button class="btn ghost full" data-unlock="1">Mở khóa</button></div></details></div>`}
 function home(){
   const s=stats(),cfg=EX[S.hang],w=s.ok+s.ng;
-  return `<div class="stack">
-  <div><p class="note" style="margin:0">Hạng ${S.hang} · ${s.tot} câu</p><h2>Ôn tập truyền thống</h2></div>
-    <div class="chips">${["A1","A","B","C1"].map(h=>`<button class="chip" style="min-width:52px;padding:6px 10px" data-hang="${h}" aria-pressed="${S.hang===h}">${h}</button>`).join("")}</div>
-  <div class="card stack"><div class="lrow"><b>Tiến độ ôn tập</b><b style="color:var(--blue)">${w}/${s.tot} câu</b></div>
+  return `<div class="stack hm">
+  <div class="lrow"><div class="chips" role="group" aria-label="Hạng bằng">${["A1","A","B","C1"].map(h=>`<button class="chip" data-hang="${h}" aria-pressed="${S.hang===h}">${h}</button>`).join("")}</div><span class="note">${s.tot} câu</span></div>
+  <div class="card stack pg"><div class="lrow"><b>Tiến độ ôn tập</b><b style="color:var(--blue)">${w}/${s.tot} câu</b></div>
     <div class="bar" style="height:10px"><i style="width:${s.tot?Math.round(w/s.tot*100):0}%"></i></div>
     <p class="note" style="margin:0"><span style="color:var(--ok)">●</span> Đúng ${s.ok} &nbsp; <span style="color:var(--red)">●</span> Sai ${s.ng} &nbsp; ● Chưa làm ${s.tot-w}</p></div>
   ${S.note?`<div class="card stack" style="border-left:6px solid var(--yel);border-radius:0 12px 12px 0"><p style="margin:0">${S.note}</p><button class="btn ghost" data-nnote="1">Đã hiểu</button></div>`:""}
   ${curCard()}
-  ${connCard()}${CG?home2():""}
-  ${histRow()}
+  <div class="mini">${connCard()}${histRow()}</div>${CG?home2():""}
   <div class="tiles">${TILE.map(([id,t,c,f])=>`<button class="tile" style="background:${c};color:${f}" data-tile="${id}">${id==="liet"&&isA()?"20 câu điểm liệt":t}<small>${sub(id,cfg)}</small></button>`).join("")}</div>
   
   </div>`;
