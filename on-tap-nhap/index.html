@@ -109,9 +109,9 @@ h3{font-size:18px;font-weight:700}
 .signs{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}
 .signs .card{padding:10px}
 .signs img{display:block;width:100%;height:110px;object-fit:contain;background:#fff;border-radius:8px}
-.qimg{display:flex;justify-content:center;align-items:center;background:#fff;border-radius:10px;margin:10px 0;padding:22px 16px;min-height:190px}
+.qimg{display:flex;justify-content:center;align-items:center;background:#fff;border-radius:10px;margin:10px 0;padding:20px 16px;height:190px;box-sizing:border-box;overflow:hidden}
 .qimg img{display:block;max-width:72%;max-height:150px;width:auto;height:auto}
-.qimg.photo{padding:0;background:none}.qimg.photo img{max-width:100%;max-height:260px;border-radius:8px}
+.qimg.photo{padding:0;background:none;height:min(240px,30vh)}.qimg.photo img{width:100%;height:100%;max-width:100%;max-height:none;object-fit:contain;border-radius:8px}
 .opt.sel{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,var(--bg))}
 .signs img{padding:12px}
 .tmw{display:flex;align-items:center;gap:10px;position:relative}
@@ -124,9 +124,10 @@ h3{font-size:18px;font-weight:700}
 .tmw.nag .bub{opacity:1;transform:none}
 .strip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 10px;margin:0 -2px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
 .strip button{flex:0 0 42px}
-.dock{position:sticky;bottom:0;z-index:4;display:flex;gap:10px;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);margin-top:4px}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;background:var(--bg);padding:10px max(16px,calc((100vw - 760px)/2 + 16px)) calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.dockpad{height:calc(84px + env(safe-area-inset-bottom))}
 .dock .btn{flex:1;padding:10px 12px;white-space:nowrap}
-.qimg.photo img{max-height:min(240px,30vh)}
+
 .cgx{display:flex;flex-direction:column;gap:10px}.cgx>*{margin:0}.card.cg{display:flex;gap:14px;align-items:center;text-align:left;width:100%;font:inherit;color:inherit;cursor:pointer;padding:14px 16px}.card.cg .ic{font-size:26px}.card.cg .t{display:flex;flex-direction:column;gap:2px;flex:1}.badge{display:inline-block;min-width:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;text-align:center}.code{font-size:22px;font-weight:800;letter-spacing:2px}.inp{font:inherit;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .lrow{display:flex;justify-content:space-between;gap:10px;align-items:center}
 </style>
@@ -200,7 +201,7 @@ function plan(){
 
 function markSel(p,j){document.querySelectorAll(`[data-${p}]`).forEach(b=>b.classList.toggle("sel",+b.dataset[p]===j));const c=document.querySelector(`[data-${p}ok]`);if(c){c.disabled=false;c.style.opacity=""}}
 function centerStrip(){const st=document.getElementById("strip"),c=st?.querySelector(".cur");if(c)st.scrollLeft=c.offsetLeft-st.offsetLeft-st.clientWidth/2+c.offsetWidth/2}
-function render(){document.getElementById("top").hidden=V.v!=="intro";app.innerHTML=nav()+{intro,diag,result,plan:planV,lesson,look,lock,home,sets,exam,drill,chap,sign,tip,conn}[V.v]();window.scrollTo(0,0);centerStrip();
+function render(){document.getElementById("top").hidden=V.v!=="intro";app.innerHTML=nav()+{intro,diag,result,plan:planV,lesson,look,lock,home,sets,exam,drill,chap,sign,tip,conn}[V.v]();window.scrollTo(0,0);centerStrip();try{if(V.v==="exam"&&V.E&&!V.E.done)preload(V.E.qs);else if(V.v==="drill"&&V.L&&V.L.length)preload(V.L.slice(Math.max(0,V.i-2),V.i+6))}catch(e){}
   if(V.v==="exam"&&!V.E.done&&!TM)TM=setInterval(tick,1000)}
 
 function intro(){
@@ -327,6 +328,7 @@ function look(){
 
 
 /* ===== Ôn tập truyền thống ===== */
+const PRE=new Set();function preload(ns){ns.forEach(n=>{const q=byN(n);if(q&&q.img&&!PRE.has(q.img)){PRE.add(q.img);const i=new Image();i.decoding="async";i.src=q.img}})}
 const qimg=q=>q.img?`<div class="qimg ${q.c===6?"photo":""}"><img src="${q.img}" alt="Hình minh họa câu ${q.n}" decoding="async"></div>`:"";
 const LIET=[19,20,21,22,23,24,25,26,27,28,30,32,34,35,47,48,52,53,55,58,63,64,65,66,67,68,70,71,72,73,74,85,86,87,88,89,90,91,92,93,97,98,102,117,163,165,167,197,198,206,215,226,234,245,246,252,253,254,255,260];
 const LIET_A=[19,20,21,22,24,26,27,28,30,47,48,52,53,63,64,65,68,70,71,72];
@@ -408,7 +410,7 @@ function exam(){
   ${q.o.map((o,j)=>`<button class="opt ${sel===j?"sel":""}" data-ex="${j}">${j+1}. ${esc(o)}</button>`).join("")}</div>
   <button class="btn ghost full" data-exsub="1">Nộp bài (${nd}/${E.qs.length} câu đã chọn)</button>
   <div class="dock"><button class="btn ghost" data-exgo="${Math.max(0,E.i-1)}" ${E.i?"":"disabled"}>← Câu trước</button>
-  <button class="btn" data-exok="1" ${sel===undefined?"disabled style='opacity:.45'":""}>${last?"Xác nhận":"Xác nhận →"}</button></div>
+  <button class="btn" data-exok="1" ${sel===undefined?"disabled style='opacity:.45'":""}>${last?"Xác nhận":"Xác nhận →"}</button></div><div class="dockpad"></div>
   </div>`;
 }
 function submit(){
@@ -459,7 +461,7 @@ function drill(){
   ${done?`<div class="fb ${pick===q.a?"":"no"}"><b>${pick===q.a?"Đúng.":"Chưa đúng."}</b> Nguyên lý: ${pOf(q.p).core}</div>`:""}</div>
   ${L.length>30?`<input type="number" inputmode="numeric" id="jump" placeholder="Nhảy tới câu thứ… (1–${L.length})" style="font:inherit;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%">`:""}
   <div class="dock"><button class="btn ghost" data-drgo="${V.i-1}" ${V.i?"":"disabled"}>← Câu trước</button>
-  ${done?`<button class="btn" data-drgo="${V.i+1}" ${V.i<L.length-1?"":"disabled"}>Câu sau →</button>`:`<button class="btn" data-drok="1" ${sel===undefined?"disabled style='opacity:.45'":""}>Xác nhận</button>`}</div>
+  ${done?`<button class="btn" data-drgo="${V.i+1}" ${V.i<L.length-1?"":"disabled"}>Câu sau →</button>`:`<button class="btn" data-drok="1" ${sel===undefined?"disabled style='opacity:.45'":""}>Xác nhận</button>`}</div><div class="dockpad"></div>
   </div>`;
 }
 function chap(){
