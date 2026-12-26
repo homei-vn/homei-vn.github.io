@@ -7,9 +7,6 @@
 <meta name="robots" content="noindex">
 <meta name="description" content="Ôn tập 600 câu lý thuyết sát hạch lái xe hạng A1, A, B, C1. Học theo nguyên lý, luyện theo chương, thi thử đúng cấu trúc đề, chú ý câu điểm liệt. Dùng tốt trên điện thoại.">
 <meta name="theme-color" content="#16181b">
-<script>/* giao diện: tự động theo điện thoại / sáng / tối */
-function thApply(){let t="";try{t=localStorage.getItem("ontap_theme")||""}catch(e){}const r=document.documentElement;if(t)r.dataset.theme=t;else delete r.dataset.theme;const dk=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dk?"#16181b":"#ffffff"}
-thApply();try{matchMedia("(prefers-color-scheme: dark)").addEventListener("change",thApply)}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -394,12 +391,9 @@ function home(){
   ${connCard()}${CG?home2():""}
   ${histRow()}
   <div class="tiles">${TILE.map(([id,t,c,f])=>`<button class="tile" style="background:${c};color:${f}" data-tile="${id}">${id==="liet"&&isA()?"20 câu điểm liệt":t}<small>${sub(id,cfg)}</small></button>`).join("")}</div>
-  ${themeRow()}
+  
   </div>`;
 }
-function themeRow(){let t="";try{t=localStorage.getItem("ontap_theme")||""}catch(e){}
-  return `<div class="card stack"><b>Giao diện</b><div class="chips">${[["","Tự động"],["light","Sáng"],["dark","Tối"]].map(([v,l])=>`<button class="chip" data-theme-set="${v}" aria-pressed="${t===v}">${l}</button>`).join("")}</div><p class="note" style="margin:0">${t?"Luôn dùng nền "+(t==="light"?"sáng":"tối")+".":"Tự đổi theo cài đặt sáng/tối của điện thoại."}</p></div>`}
-document.addEventListener("click",e=>{const b=e.target.closest("[data-theme-set]");if(!b)return;const v=b.dataset.themeSet;try{if(v)localStorage.setItem("ontap_theme",v);else localStorage.removeItem("ontap_theme")}catch(x){}thApply();const y=window.scrollY;render();window.scrollTo(0,y)});
 function curCard(){const c=S.cur;if(!c||c.done)return "";const left=c.end-Date.now();if(left<=0)return "";const nd=Object.keys(c.ans||{}).length;
   return `<div class="card stack" style="border:2px solid var(--blue)"><div class="lrow"><b>Đề đang làm dở</b><span class="timer" style="font-size:16px">còn ${fmt(left)}</span></div>
   <p class="note" style="margin:0">${c.set!=null?"Đề "+(c.set+1):"Đề ngẫu nhiên"} · hạng ${c.hang} · đã chọn ${nd}/${c.qs.length} câu. Đồng hồ vẫn chạy khi bạn tạm dừng.</p>
