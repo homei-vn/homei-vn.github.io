@@ -6,7 +6,7 @@ const CHUNK=250000,DELAY=1500;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const DEV=(()=>{try{let d=localStorage.getItem('homei_dev');if(!d){d=Math.random().toString(36).slice(2,10);localStorage.setItem('homei_dev',d)}return d}catch{return'x'}})();
-let app,auth,db,U=null,ref=null,D0=null,lastT=0,oldN=0,dirty=false,timer=null,busy=false,again=false,syncAt=0,syncErr='',unsub=null,signup=null;
+let META=null,app,auth,db,U=null,ref=null,D0=null,lastT=0,oldN=0,dirty=false,timer=null,busy=false,again=false,syncAt=0,syncErr='',unsub=null,signup=null;
 try{app=firebase.initializeApp(CFG);auth=firebase.auth();auth.languageCode='vi';db=firebase.firestore()}catch(e){fatal('Không tải được máy chủ. Kiểm tra mạng rồi tải lại trang.');return}
 
 /* ---------- giao diện đăng nhập ---------- */
@@ -77,8 +77,8 @@ function hash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>
 /* ---------- khởi động ---------- */
 auth.onAuthStateChanged(async u=>{if(!u){U=null;if(unsub){unsub();unsub=null}if(window.HM_started){location.reload();return}form();return}
  if(U&&U.uid===u.uid)return;U=u;ref=db.doc('users/'+u.uid);loading('Đang tải dữ liệu…');
- let meta=null,off=false;try{const s=await ref.get();meta=s.exists?s.data():null}catch(e){if(e&&e.code==='permission-denied'){fatal('Máy chủ chưa mở quyền truy cập dữ liệu. Báo ban quản trị HOMei.');return}off=true}
- if(meta&&meta.locked)return lockedView(meta);
+ let meta=null,off=false;META=null;try{const s=await ref.get();meta=s.exists?s.data():null}catch(e){if(e&&e.code==='permission-denied'){fatal('Máy chủ chưa mở quyền truy cập dữ liệu. Báo ban quản trị HOMei.');return}off=true}
+ META=meta;if(meta&&meta.locked)return lockedView(meta);
  const c=cacheGet();let d=null;
  try{if(off){d=c&&c.d;if(!d){fatal('Không có mạng nên chưa tải được dữ liệu. Kiểm tra mạng rồi tải lại.');return}lastT=c.t;dirty=false}
   else if(meta&&meta.n){if(c&&c.t>meta.t){d=c.d;lastT=c.t;oldN=meta.n;dirty=true}else{d=await pull();lastT=meta.t||Date.now();cachePut(lastT,d)}}
@@ -91,6 +91,7 @@ auth.onAuthStateChanged(async u=>{if(!u){U=null;if(unsub){unsub();unsub=null}if(
  unsub=ref.onSnapshot(s=>{const m=s.data();if(!m)return;if(m.locked){lockedView(m);return}
   if(m.t>lastT&&m.dev!==DEV&&!dirty&&!busy){pull().then(nd=>{lastT=m.t;oldN=m.n;D0=nd;cachePut(lastT,nd);if(window.HM_set){window.HM_set(nd);window.HM_toast&&window.HM_toast('Đã cập nhật dữ liệu từ máy khác')}}).catch(()=>{})}},()=>{})});
 function start(){if(window.HM_started){window.HM_set&&window.HM_set(D0);$('#hmA')?.remove();return}window.HM_started=true;
+ if(window.CONG)try{CONG.init({role:'gv',uid:U.uid,db,gvCode:META&&META.gvCode,saveCode:c=>ref.set({gvCode:c},{merge:true}).catch(()=>{})})}catch(e){console.warn(e)}
  const src=$('#mainjs').textContent,s=document.createElement('script');s.textContent=src;document.body.appendChild(s);$('#hmA')?.remove()}
 function lockedView(m){shell(`<div class="c"><b>Tài khoản đang tạm khoá</b><div style="margin-top:8px;font-size:15px">${esc(m.lockNote||'Tài khoản vi phạm quy định sử dụng.')}</div><div style="font-size:14px;color:#5b6563;margin-top:8px">Dữ liệu của bạn vẫn được giữ nguyên. Liên hệ ban quản trị HOMei để được mở lại.</div><button class="b l" onclick="HMC.logout()">Đăng xuất</button></div>`)}
 window.addEventListener('online',()=>{if(dirty)sched()});
@@ -102,6 +103,7 @@ window.HMC={
  data:()=>D0,
  save(d){D0=d;lastT=Date.now();cachePut(lastT,d);dirty=true;sched()},
  email:()=>U&&U.email||'',
+ uid:()=>U&&U.uid||'',
  status(){return syncErr?`<span style="color:var(--red)">${esc(syncErr)}</span>`:dirty||busy?'Đang lưu lên mây…':syncAt?'Đã lưu lên mây lúc '+new Date(syncAt).toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'}):'Dữ liệu đã đồng bộ với mây'},
  async logout(){try{clearTimeout(timer);if(dirty)await push()}catch{}if(dirty&&!confirmLeave())return;try{if(U){localStorage.removeItem('homei_c_'+U.uid)}}catch{}await auth.signOut();location.reload()},
  async resetPw(btn){try{await auth.sendPasswordResetEmail(U.email);btn.textContent='Đã gửi link đổi mật khẩu vào email'}catch(e){btn.textContent=errMsg(e)}btn.disabled=true},

@@ -90,6 +90,7 @@ dialog::backdrop{background:rgba(20,30,26,.5)}
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="cong-cloud.js"></script>
 <script src="cloud.js"></script>
 <script type="text/plain" id="mainjs">
 'use strict';
@@ -194,7 +195,7 @@ const xeOf=id=>D.xe.find(x=>x.id===id);
 const curXe=()=>xeOf(U.xe)||D.xe[0];
 
 /* ---------- Cổng kết nối học viên (app ôn tập lý thuyết) ---------- */
-const CG=null,GVID='gv_me';
+const CG=window.CONG||null,GVID=HMC.uid();
 const dstr=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const dig9=x=>String(x||'').replace(/\D/g,'').slice(-9);
 function cgInit(){if(!CG)return;CG.gvEnsure(GVID,D.me.name,D.me.phone);
@@ -232,8 +233,7 @@ function ltInv(h){const i=CG.invite(GVID,h.id,h.name,h.phone);const url=new URL(
  openD('Mời học lý thuyết',`<div class="sm">Gửi link này cho <b>${esc(h.name)}</b> qua Zalo hoặc tin nhắn. Học viên mở link, xem mình sẽ chia sẻ những gì rồi bấm <b>Đồng ý</b>. Từ lúc đó ô Lý thuyết tự cập nhật.</div>
  <div class="card row" style="border:1px solid var(--line);gap:14px">${CG.qr(i.code,104)}<div class="sm">Mã mời<br><b style="font-size:18px;letter-spacing:1px">${esc(i.code)}</b><br><span class="muted">Học viên đã có app thì nhập mã này ở mục Kết nối giáo viên.</span></div></div>
  <input class="f" id="ltu" readonly value="${esc(url)}" aria-label="Link mời">
- <div class="grid2"><button type="button" class="btn" data-a="ltCopy">Sao chép link</button><a class="btn l" href="https://zalo.me/${esc(String(h.phone).replace(/\D/g,''))}" target="_blank" rel="noopener" style="text-decoration:none">Mở Zalo</a></div>
- <a class="btn l full" href="on-tap/index.html?moi=${esc(i.code)}" style="text-decoration:none">Bản thử: mở link như học viên ›</a>`,
+ <div class="grid2"><button type="button" class="btn" data-a="ltCopy">Sao chép link</button><a class="btn l" href="https://zalo.me/${esc(String(h.phone).replace(/\D/g,''))}" target="_blank" rel="noopener" style="text-decoration:none">Mở Zalo</a></div>`,
  `<button type="button" class="btn l" data-a="ltCancel" data-k="inv" data-id="${esc(i.code)}" style="color:var(--red)">Huỷ lời mời</button><button type="button" class="btn" data-a="close">Xong</button>`)}
 function hvPick(name,sel,label){return fs(name,label,sel,[['__new','+ Tạo hồ sơ mới'],...D.hv.filter(h=>!h.ltLink).map(h=>[h.id,h.name+' · '+h.phone])])}
 function ltAct(a,id,k){
@@ -243,7 +243,8 @@ function ltAct(a,id,k){
  case'ltCopy':{const u=$('#ltu');const ok=()=>toast('Đã sao chép link');try{navigator.clipboard.writeText(u.value).then(ok,()=>{u.select();document.execCommand('copy');ok()})}catch{u.select();try{document.execCommand('copy');ok()}catch{}}return true}
  case'ltCancel':{if(k==='inv')CG.invCancel(id);else CG.reqCancel(id);if(dlg.open)dlg.close();toast('Đã huỷ');return false}
  case'hvCode':openD('Thêm học viên bằng mã',`<div class="sm muted">Học viên mở app ôn tập → <b>Kết nối giáo viên</b> → đọc cho bạn <b>Mã của tôi</b> (dạng HV-XXXXXX).</div>${fi('code','Mã học viên','','text','autocapitalize="characters" autocomplete="off"')}`,`<button type="button" class="btn l" data-a="close">Huỷ</button><button type="button" class="btn" data-a="hvCodeGo">Tìm</button>`);return true;
- case'hvCodeGo':{const s=CG.hvByCode($('#df').elements.code.value);if(!s){toast('Không tìm thấy mã học viên này');return true}
+ case'hvCodeGo':{const _c=$('#df').elements.code.value;if(!_c.trim()){toast('Nhập mã học viên');return true}toast('Đang tìm…');CG.find(_c).then(()=>ltAct('hvCodeGo2',_c),()=>toast('Chưa kết nối được máy chủ'));return true}
+ case'hvCodeGo2':{const s=CG.hvByCode(id);if(!s){toast('Không tìm thấy mã học viên này');return true}
   const L=CG.linkOf(s.sid);if(L&&L.gvId===GVID){toast('Học viên này đã kết nối với bạn rồi');return true}
   const sug=D.hv.find(h=>!h.ltLink&&dig9(h.phone)&&dig9(h.phone)===dig9(s.phone));
   openD('Thêm học viên bằng mã',`<div class="card" style="border:1px solid var(--line)"><b>${esc(s.name)}</b><div class="sm muted">${esc(s.phone)} · ${esc(s.code)}</div></div>${hvPick('to',sug?sug.id:'__new','Ghép vào hồ sơ')}${sug?`<div class="sm" style="color:var(--ok)">Gợi ý: trùng số điện thoại với hồ sơ ${esc(sug.name)}. Kiểm tra lại trước khi lưu.</div>`:''}<div class="note">Học viên sẽ thấy yêu cầu trong app ôn tập và phải bấm Đồng ý thì bạn mới xem được tiến độ.</div>`,
@@ -951,7 +952,7 @@ V.dn=()=>{
 V.toi=()=>{if(isTp())return V.toiTp();
  const own=D.role==='diem',d=diemOf(D.diemOwn);
  return hdr(own?'Tài khoản điểm':'Tài khoản','')+
- `<div class="wrap"><div class="card"><div class="b" style="font-size:16px">${own?esc(d.name):esc(D.me.name)}</div><div class="sm muted">${own?esc(d.addr):esc(D.me.phone)+(D.me.route?' · '+esc(D.me.route):'')}</div>${own?'':'<button class="btn s l" style="margin-top:10px" data-a="meEdit">Sửa thông tin</button>'}</div></div>${own||!CG?'':(g=>`<div class="wrap"><h2>Kết nối app ôn tập</h2><div class="card"><div class="row" style="gap:14px">${CG.qr(g.code,96)}<div><div class="sm muted">Mã giáo viên của tôi</div><div style="font-size:20px;font-weight:800;letter-spacing:1px">${esc(g.code)}</div><div class="sm muted">Học viên đang dùng app ôn tập nhập mã này để kết nối với bạn. Học viên luôn phải bấm đồng ý.</div></div></div><div class="sm" style="margin-top:10px">${CG.myLinks(GVID).length} học viên đang chia sẻ tiến độ</div><a class="btn l full" href="on-tap/index.html" style="margin-top:10px;text-decoration:none">Bản thử: mở app ôn tập (vai học viên) ›</a></div></div>`)(CG.gvOf(GVID)||{code:''})}${own||!DIEM_ON?'':`<div class="wrap">${tlCard()}</div><div class="wrap"><button class="btn l full" data-a="lsOpen">Lịch sử chi tiêu ›</button></div>`}
+ `<div class="wrap"><div class="card"><div class="b" style="font-size:16px">${own?esc(d.name):esc(D.me.name)}</div><div class="sm muted">${own?esc(d.addr):esc(D.me.phone)+(D.me.route?' · '+esc(D.me.route):'')}</div>${own?'':'<button class="btn s l" style="margin-top:10px" data-a="meEdit">Sửa thông tin</button>'}</div></div>${own||!CG?'':(g=>`<div class="wrap"><h2>Kết nối app ôn tập</h2><div class="card"><div class="row" style="gap:14px">${CG.qr(g.code,96)}<div><div class="sm muted">Mã giáo viên của tôi</div><div style="font-size:20px;font-weight:800;letter-spacing:1px">${esc(g.code)}</div><div class="sm muted">Học viên đang dùng app ôn tập nhập mã này để kết nối với bạn. Học viên luôn phải bấm đồng ý.</div></div></div><div class="sm" style="margin-top:10px">${CG.myLinks(GVID).length} học viên đang chia sẻ tiến độ</div><a class="btn l full" href="on-tap/index.html" style="margin-top:10px;text-decoration:none">Mở app Ôn tập 600 câu ›</a></div></div>`)(CG.gvOf(GVID)||{code:''})}${own||!DIEM_ON?'':`<div class="wrap">${tlCard()}</div><div class="wrap"><button class="btn l full" data-a="lsOpen">Lịch sử chi tiêu ›</button></div>`}
  ${own?'':tpSection()}${acctCard()}
  <div class="wrap"><h2>Sắp có</h2><div class="card sm muted">${DIEM_ON?'Tích điểm, ưu đãi (giai đoạn 2) · Diễn đàn giáo viên (giai đoạn 3)':'Cộng đồng giáo viên · Thầy phụ đăng nhập riêng · Đọc hoá đơn, màn DAT bằng ảnh'}</div></div>`;
 };
@@ -1207,6 +1208,7 @@ function acctCard(){const v=HMC.verified();return`<div class="wrap"><h2>Tài kho
 V.cd=()=>hdr('Cộng đồng','')+`<div class="wrap"><div class="card"><div class="b" style="font-size:16px">Cộng đồng giáo viên sắp mở</div><div class="sm" style="margin-top:6px;line-height:1.5">Nơi các thầy hỏi đáp, tìm chỗ sửa xe, so giá, đi nhờ chuyến… Chỉ giáo viên đã xác thực thẻ mới vào được. Ban quản trị sẽ báo khi mở.</div><div class="sm muted" style="margin-top:8px">Trong lúc chờ, cứ dùng các mục quản lý học viên, xe, lịch, tiền như bình thường.</div></div></div>`;
 Object.keys(V).filter(k=>/^ad[A-Z]/.test(k)).forEach(k=>{V[k]=V.cd});
 cdTodo=()=>[];
+const _syncLt=syncLt;syncLt=function(){_syncLt();const h=JSON.stringify(D.hv.map(x=>[x.id,x.ltLink,x.ltP&&x.ltP.at]));if(D._ltH!==h){D._ltH=h;save()}};
 window.HM_set=nd=>{D=nd;try{render()}catch(e){console.error(e)}};
 window.HM_toast=t=>toast(t);
 cgInit();
