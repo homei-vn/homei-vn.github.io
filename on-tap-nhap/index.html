@@ -353,13 +353,17 @@ function makeExam(setIdx){
   return {qs:out.sort((a,b)=>a.n-b.n).map(q=>q.n),liet:lq[0]?.n,set:setIdx,ans:{},i:0,end:Date.now()+cfg.t*60000,done:false};
 }
 function stats(){const P0=pool();let ok=0,ng=0;P0.forEach(q=>{const v=S.ans[k(q)];if(v===true)ok++;else if(v===false)ng++});return{tot:P0.length,ok,ng}}
-function nav(){const on=V.v in TR;return `<div class="nav"><button data-go="${S.prof?"plan":"intro"}" aria-current="${!on}">${UNL?"":"🔒 "}Học theo nguyên lý</button><button data-go="home" aria-current="${on}">Ôn tập truyền thống</button></div>`}
+function nav(){const on=V.v in TR;return `<div class="nav"><button data-go="home" aria-current="${on}">Ôn tập truyền thống</button><button data-go="${S.prof?"plan":"intro"}" aria-current="${!on}">Học theo nguyên lý${UNL?"":" 🚧"}</button></div>`}
 const TILE=[["rand","Đề ngẫu nhiên","#1E3A8A","#fff"],["sets","Thi theo bộ đề","#1D4ED8","#fff"],["wrong","Các câu bị sai","#2563EB","#fff"],["chap","Ôn tập câu hỏi","#3B5BA9","#fff"],["sign","Các biển báo","#334E8C","#fff"],["tip","Mẹo ghi nhớ","#27407A","#fff"],["liet","60 câu điểm liệt","#1E2F5C","#fff"],["top","Top 50 câu sai","#475569","#fff"]];
 function lock(){return `<div class="stack"><button class="back" data-go="home">← Ôn tập truyền thống</button>
-  <div class="card stack"><h2>🔒 Học theo nguyên lý</h2><p style="margin:0">Phần này đang đóng. Nhập mật khẩu để mở.</p>
+  <div class="card stack" style="text-align:center;align-items:center"><div style="font-size:52px;line-height:1">🚧</div><h2>Học theo nguyên lý</h2>
+  <p style="margin:0">Tính năng đang được xây dựng và sẽ mở trong thời gian tới.</p>
+  <p class="note" style="margin:0">Hiểu bản chất luật để làm đúng cả 600 câu mà không cần học vẹt. Trong lúc chờ, bạn ôn ở mục Ôn tập truyền thống nhé.</p>
+  <button class="btn full" data-go="home">Về Ôn tập truyền thống</button></div>
+  <details style="margin-top:28px"><summary class="note" style="cursor:pointer;text-align:center;list-style:none">Quản trị</summary><div class="card stack" style="margin-top:10px">
   <input type="password" id="pw" autocomplete="current-password" placeholder="Mật khẩu" style="font:inherit;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%">
   <p id="pwe" role="alert" style="margin:0;color:var(--red);font-weight:600;min-height:1.2em"></p>
-  <button class="btn full" data-unlock="1">Mở khóa</button></div></div>`}
+  <button class="btn ghost full" data-unlock="1">Mở khóa</button></div></details></div>`}
 function home(){
   const s=stats(),cfg=EX[S.hang],w=s.ok+s.ng;
   return `<div class="stack">
