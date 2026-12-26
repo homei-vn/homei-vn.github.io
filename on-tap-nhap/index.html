@@ -132,6 +132,16 @@ h3{font-size:18px;font-weight:700}
 .lrow{display:flex;justify-content:space-between;gap:10px;align-items:center}
 </style>
 <main class="wrap" id="app"></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="../cong-cloud.js"></script>
+<script>
+/* app ôn tập dùng tài khoản ẩn danh riêng (tên app "ontap"), không đụng tài khoản giáo viên trên cùng máy */
+window.CONG&&CONG.configure({anon:async()=>{const cfg={apiKey:"AIzaSyCmwUuU8lltzJ-peszYsOtQ5v8nF1BGGpw",authDomain:"homei-12.firebaseapp.com",projectId:"homei-12",storageBucket:"homei-12.firebasestorage.app",messagingSenderId:"53939645811",appId:"1:53939645811:web:31d8c59db52f8b108ea906"};
+ const app=(firebase.apps||[]).find(a=>a.name==='ontap')||firebase.initializeApp(cfg,'ontap');const a=app.auth();
+ let u=a.currentUser||await new Promise(r=>{const un=a.onAuthStateChanged(x=>{un();r(x)})});if(!u)u=(await a.signInAnonymously()).user;return{uid:u.uid,db:app.firestore()}}});
+</script>
 
 <script>
 {
@@ -525,6 +535,7 @@ function tip(){
 }
 /* ===== Kết nối giáo viên (qua cổng HOMei) ===== */
 const CG=window.CONG||null;
+if(CG&&CG.cloud&&(S.me||/[?&]moi=/.test(location.search)))CG.wake().catch(()=>{});
 function setA(q,v){S.ans[k(q)]=v;S.at=S.at||{};S.at[k(q)]=Date.now()}
 const fdt=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
 function summ(){/*slim*/
@@ -549,9 +560,11 @@ function openInvite(){
   let m=null;try{m=new URLSearchParams(location.search).get("moi")}catch(e){}
   if(!m||!CG)return;
   try{history.replaceState(null,"",location.pathname)}catch(e){}
-  const i=CG.invByCode(m);
+  V={v:"conn",wait:1};
+  CG.find(m).then(()=>{const i=CG.invByCode(m);
   if(i&&i.st==="cho")V={v:"conn",offer:{gvId:i.gvId,src:"inv",ref:i.code,hvLocal:i.hvLocal,name:i.name,phone:i.phone}};
-  else V={v:"conn",msg:"Lời mời này đã được dùng hoặc đã bị huỷ. Bạn có thể nhập mã giáo viên ở dưới."};
+  else V={v:"conn",msg:"Lời mời này đã được dùng hoặc đã bị huỷ. Bạn có thể nhập mã giáo viên ở dưới."};render()},
+  ()=>{V={v:"conn",msg:"Chưa kết nối được máy chủ. Kiểm tra mạng rồi mở lại link mời."};render()});
 }
 function connCard(){
   if(!CG)return "";
@@ -559,7 +572,7 @@ function connCard(){
   if(L&&g)return `<button class="card cg" data-go="conn"><span class="ic">👨‍🏫</span><span class="t"><b>Giáo viên: ${esc(g.name)}</b><span class="note">Đang chia sẻ tiến độ ôn tập${rq?` · <span class="badge">${rq}</span> lời mời mới`:""}</span></span><span>›</span></button>`;
   return `<button class="card cg" data-go="conn"><span class="ic">🔗</span><span class="t"><b>Kết nối giáo viên ${rq?`<span class="badge">${rq}</span>`:""}</b><span class="note">${rq?"Có giáo viên muốn theo dõi tiến độ của bạn":"Để thầy/cô xem tiến độ và nhắc bạn ôn tập"}</span></span><span>›</span></button>`;
 }
-const home2=()=>`<p class="note" style="margin:0;text-align:center"><a href="../index.html#hv" style="color:var(--blue)">↩ Về HOMei (bản thử, vai giáo viên)</a></p>`;
+const home2=()=>"";const home2old=()=>`<p class="note" style="margin:0;text-align:center"><a href="../index.html#hv" style="color:var(--blue)">↩ Về HOMei (bản thử, vai giáo viên)</a></p>`;
 function meFields(n,p){return `<label class="cgx" style="gap:6px"><b>Họ tên</b><input class="inp" id="mn" autocomplete="name" value="${esc(n||"")}" placeholder="Ví dụ: Nguyễn Văn An"></label>
   <label class="cgx" style="gap:6px"><b>Số điện thoại</b><input class="inp" id="mp" type="tel" inputmode="tel" autocomplete="tel" value="${esc(p||"")}" placeholder="Để thầy/cô nhận ra bạn"></label>`}
 function readMe(){const n=(document.getElementById("mn")?.value||"").trim(),p=(document.getElementById("mp")?.value||"").trim();
@@ -568,6 +581,8 @@ function setMe(n,p){const h=CG.hvEnsure(S.me&&S.me.sid,n,p);S.me={sid:h.sid,code
 function conn(){
   const back=`<button class="back" data-go="home">← Ôn tập truyền thống</button>`;
   if(!CG)return `<div class="stack">${back}<p>Tính năng kết nối chưa sẵn sàng.</p></div>`;
+  if(CG.cloud&&(!CG.ready||V.wait)){if(!V.cgErr)CG.wake().then(()=>{if(V.v==="conn")render()},e=>{if(V.v==="conn"){V.cgErr=(e&&(e.code||e.message))||1;render()}});
+    return `<div class="stack">${back}<h2>Kết nối giáo viên</h2><p class="note">${V.cgErr?"Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại."+(V.cgErr!==1?" (mã lỗi: "+esc(String(V.cgErr))+")":""):"Đang kết nối máy chủ…"}</p>${V.cgErr?'<button class="btn full" data-go="conn">Thử lại</button>':""}</div>`}
   if(V.offer)return consent();
   if(S.me&&!CG.hvOf(S.me.sid)){setMe(S.me.name,S.me.phone);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
   const me=S.me;
@@ -604,9 +619,11 @@ function consent(){
 function cg(a,t){
   const err=m=>{const e=document.getElementById("cge");if(e)e.textContent=m};
   const o=V.offer;
+  if(CG.cloud&&!CG.ready&&a!=="back"){err("Đang kết nối máy chủ, thử lại sau vài giây…");CG.wake().catch(()=>{});return}
   if(a==="saveMe"){const r=readMe();if(typeof r==="string")return err(r);setMe(r.n,r.p);V.editMe=false;V.msg="";save();render();return}
   if(a==="editMe"){V.editMe=true;render();return}
-  if(a==="code"){const c=document.getElementById("gvc").value;const g=CG.gvByCode(c);
+  if(a==="code"){const c=document.getElementById("gvc").value;if(!c.trim())return err("Nhập mã của thầy/cô.");err("Đang tìm…");CG.find(c).then(()=>cg("code2",t),()=>err("Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại."));return}
+  if(a==="code2"){const c=document.getElementById("gvc").value;err("");const g=CG.gvByCode(c);
     if(g){V.offer={gvId:g.id,src:"code",ref:null};V.msg="";render();return}
     const i=CG.invByCode(c);if(i&&i.st==="cho"){V.offer={gvId:i.gvId,src:"inv",ref:i.code,hvLocal:i.hvLocal};V.msg="";render();return}
     return err("Không tìm thấy mã này. Kiểm tra lại với thầy/cô.")}
