@@ -544,7 +544,7 @@ function tip(){
 }
 /* ===== Kết nối giáo viên (qua cổng HOMei) ===== */
 const CG=window.CONG||null;
-if(CG&&CG.cloud&&(S.me||/[?&]moi=/.test(location.search)))CG.wake().catch(()=>{});
+if(CG&&CG.cloud&&(S.me||/[?&](moi|gv)=/.test(location.search)))CG.wake().catch(()=>{});
 function setA(q,v){S.ans[k(q)]=v;S.at=S.at||{};S.at[k(q)]=Date.now()}
 const fdt=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
 function summ(){/*slim*/
@@ -566,7 +566,10 @@ function syncUp(){
   CG.push(S.me.sid,summ());
 }
 function openInvite(){
-  let m=null;try{m=new URLSearchParams(location.search).get("moi")}catch(e){}
+  let m=null,gq=null;try{const q=new URLSearchParams(location.search);m=q.get("moi");gq=q.get("gv")}catch(e){}
+  if(gq&&!m&&CG){try{history.replaceState(null,"",location.pathname)}catch(e){}V={v:"conn",wait:1};
+    CG.find(gq).then(()=>{const g=CG.gvByCode(gq);V=g?{v:"conn",offer:{gvId:g.id,src:"code",ref:null}}:{v:"conn",msg:"Không tìm thấy mã giáo viên này. Hỏi lại thầy/cô mã mới."};render()},
+    ()=>{V={v:"conn",msg:"Chưa kết nối được máy chủ. Kiểm tra mạng rồi quét lại mã."};render()});return}
   if(!m||!CG)return;
   try{history.replaceState(null,"",location.pathname)}catch(e){}
   V={v:"conn",wait:1};
@@ -584,7 +587,7 @@ function connCard(){
 const home2=()=>"";const home2old=()=>`<p class="note" style="margin:0;text-align:center"><a href="../index.html#hv" style="color:var(--blue)">↩ Về HOMei (bản thử, vai giáo viên)</a></p>`;
 function meFields(n,p){return `<label class="cgx" style="gap:6px"><b>Họ tên</b><input class="inp" id="mn" autocomplete="name" value="${esc(n||"")}" placeholder="Ví dụ: Nguyễn Văn An"></label>
   <label class="cgx" style="gap:6px"><b>Số điện thoại</b><input class="inp" id="mp" type="tel" inputmode="tel" autocomplete="tel" value="${esc(p||"")}" placeholder="Để thầy/cô nhận ra bạn"></label>`}
-function readMe(){const n=(document.getElementById("mn")?.value||"").trim(),p=(document.getElementById("mp")?.value||"").trim();
+function readMe(){const n=(document.getElementById("mn")?.value||"").trim(),p=(document.getElementById("mp")?.value||"").trim();if(p&&p.replace(/\D/g,"").length<9)return "Số điện thoại chưa đúng (ít nhất 9 số), hoặc để trống.";return {n,p};
   if(!n)return "Nhập họ tên.";if(p.replace(/\D/g,"").length<9)return "Nhập số điện thoại (ít nhất 9 số).";return {n,p}}
 function setMe(n,p){const h=CG.hvEnsure(S.me&&S.me.sid,n,p);S.me={sid:h.sid,code:h.code,name:n,phone:p}}
 function conn(){
@@ -594,29 +597,29 @@ function conn(){
     return `<div class="stack">${back}<h2>Kết nối giáo viên</h2><p class="note">${V.cgErr?"Chưa kết nối được máy chủ. Kiểm tra mạng rồi thử lại."+(V.cgErr!==1?" (mã lỗi: "+esc(String(V.cgErr))+")":""):"Đang kết nối máy chủ…"}</p>${V.cgErr?'<button class="btn full" data-go="conn">Thử lại</button>':""}</div>`}
   if(V.offer)return consent();
   if(S.me&&!CG.hvOf(S.me.sid)){setMe(S.me.name,S.me.phone);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  if(!S.me){setMe("","");save()}
   const me=S.me;
   let h=`<div class="stack">${back}<h2>Kết nối giáo viên</h2>`;
   if(V.msg)h+=`<p class="fb" style="margin:0">${esc(V.msg)}</p>`;
-  if(!me||V.editMe)return h+`<div class="card cgx"><p style="margin:0">${me?"Sửa thông tin để thầy/cô nhận ra bạn.":"Nhập tên và số điện thoại để thầy/cô nhận ra bạn. Chỉ giáo viên bạn đồng ý kết nối mới xem được."}</p>${meFields(me?.name,me?.phone)}<p id="cge" role="alert" style="margin:0;color:var(--red);font-weight:600;min-height:1.2em"></p><button class="btn full" data-cg="saveMe">${me?"Lưu":"Tiếp tục"}</button></div></div>`;
+  if(V.editMe)return h+`<div class="card cgx"><p style="margin:0">Tên và số điện thoại giúp thầy/cô nhận ra bạn. Không bắt buộc.</p>${meFields(me?.name,me?.phone)}<p id="cge" role="alert" style="margin:0;color:var(--red);font-weight:600;min-height:1.2em"></p><button class="btn full" data-cg="saveMe">${me?"Lưu":"Tiếp tục"}</button></div></div>`;
   const L=CG.linkOf(me.sid),g=L&&CG.gvOf(L.gvId),rq=CG.reqsFor(me.sid);
   if(L&&g)h+=`<div class="card cgx" style="border-left:6px solid var(--ok)"><p class="note" style="margin:0">Đang kết nối từ ${fdt(L.at)}</p><b style="font-size:19px">${esc(g.name)}</b>${g.phone?`<span class="note">${esc(g.phone)}</span>`:""}
     <p style="margin:0">Thầy/cô xem được: số câu đã làm, đúng/sai, điểm thi thử, số câu điểm liệt đang sai, ngày học gần nhất${L.share?", gồm cả kết quả trước khi kết nối":", chỉ tính từ lúc kết nối"}. Không xem được từng câu bạn chọn.</p>
     <button class="btn ghost full" data-cg="unlink">Huỷ kết nối</button></div>`;
   rq.forEach(r=>{const x=CG.gvOf(r.gvId);h+=`<div class="card cgx" style="border-left:6px solid var(--yel)"><b>${esc(x?.name||"Giáo viên")} muốn thêm bạn vào danh sách học viên</b><span class="note">Gửi lúc ${fdt(r.at)}</span><div class="lrow"><button class="btn ghost" data-cg="no" data-ref="${r.id}">Từ chối</button><button class="btn" data-cg="see" data-ref="${r.id}">Xem</button></div></div>`});
+  h+=`<div class="card cgx"><b>${L?"Đổi sang giáo viên khác":"Có mã của thầy/cô?"}</b><input class="inp" id="gvc" autocapitalize="characters" placeholder="Ví dụ: GV-AB12C"><p id="cge" role="alert" style="margin:0;color:var(--red);font-weight:600;min-height:1.2em"></p><button class="btn full" data-cg="code">Kết nối</button><p class="note" style="margin:0">Hoặc mở <b>Camera</b> của điện thoại, quét mã QR thầy/cô đưa.</p></div>`;
   h+=`<div class="card cgx" style="align-items:center;text-align:center"><b>Mã của tôi</b>${CG.qr(me.code,150)}<span class="code">${esc(me.code)}</span>
     <p class="note" style="margin:0">Đưa mã này cho thầy/cô để thầy/cô thêm bạn. Bạn vẫn phải bấm đồng ý thì mới kết nối.</p>
-    <p style="margin:0">${esc(me.name)} · ${esc(me.phone)} &nbsp;<button class="back" style="display:inline" data-cg="editMe">Sửa</button></p></div>`;
-  h+=`<div class="card cgx"><b>${L?"Đổi sang giáo viên khác":"Có mã của thầy/cô?"}</b><input class="inp" id="gvc" autocapitalize="characters" placeholder="Ví dụ: GV-AB12C"><p id="cge" role="alert" style="margin:0;color:var(--red);font-weight:600;min-height:1.2em"></p><button class="btn full" data-cg="code">Tìm giáo viên</button></div>`;
+    <p style="margin:0">${me.name||me.phone?esc([me.name,me.phone].filter(Boolean).join(" · "))+" &nbsp;":""}<button class="back" style="display:inline" data-cg="editMe">${me.name?"Sửa":"Thêm tên để thầy/cô nhận ra"}</button></p></div>`;
   return h+`</div>`;
 }
 function consent(){
-  const o=V.offer,g=CG.gvOf(o.gvId),L=S.me&&CG.linkOf(S.me.sid),og=L&&L.gvId!==o.gvId&&CG.gvOf(L.gvId);
+  const o=V.offer,g=CG.gvOf(o.gvId),L=S.me&&CG.linkOf(S.me.sid),og=L&&L.gvId!==o.gvId&&CG.gvOf(L.gvId);if(o.share===undefined)o.share=true;
   const why=o.src==="inv"?"gửi lời mời học lý thuyết cho bạn":o.src==="req"?"muốn thêm bạn vào danh sách học viên":"là giáo viên có mã bạn vừa nhập";
   return `<div class="stack"><button class="back" data-cg="back">← Quay lại</button><h2>Chia sẻ tiến độ với giáo viên?</h2>
   <div class="card cgx"><b style="font-size:19px">${esc(g?.name||"Giáo viên")}</b><span class="note">${g?.phone?esc(g.phone)+" · ":""}${why}</span>
   <p style="margin:0"><b>Thầy/cô sẽ xem được</b></p><ul style="margin:0;padding-left:22px"><li>Số câu đã làm, đúng, sai</li><li>Điểm các lần thi thử, đạt hay chưa</li><li>Số câu điểm liệt đang làm sai</li><li>Ngày bạn học gần nhất</li></ul>
   <p style="margin:0"><b>Không xem được</b> từng câu bạn đã chọn.</p></div>
-  ${S.me?"":`<div class="card cgx"><b>Thông tin của bạn</b>${meFields(o.name,o.phone)}</div>`}
   <div class="card cgx"><b>Chia sẻ cả kết quả bạn đã học trước hôm nay?</b>
   <button class="opt ${o.share===true?"sel":""}" data-cg="share" data-v="1">Có, chia sẻ cả kết quả cũ</button>
   <button class="opt ${o.share===false?"sel":""}" data-cg="share" data-v="0">Không, chỉ tính từ hôm nay</button></div>
@@ -639,7 +642,7 @@ function cg(a,t){
   if(a==="see"){const r=CG.reqsFor(S.me.sid).find(x=>x.id===t.dataset.ref);if(!r){render();return}V.offer={gvId:r.gvId,src:"req",ref:r.id,hvLocal:r.hvLocal};render();return}
   if(a==="share"){if(!S.me){o.name=document.getElementById("mn")?.value;o.phone=document.getElementById("mp")?.value}o.share=t.dataset.v==="1";const y=window.scrollY;render();window.scrollTo(0,y);return}
   if(a==="yes"){if(!o||o.share===undefined)return;
-    if(!S.me){const r=readMe();if(typeof r==="string")return err(r);setMe(r.n,r.p)}
+    if(!S.me)setMe(o.name||"",o.phone||"");
     const L=CG.accept({sid:S.me.sid,gvId:o.gvId,hvLocal:o.hvLocal||null,share:o.share,src:o.src,ref:o.ref});
     S.link={gvId:L.gvId,at:L.at,share:L.share};const g=CG.gvOf(o.gvId);V={v:"conn",msg:"Đã kết nối với "+(g?.name||"giáo viên")+"."};save();render();return}
   if(a==="no"){const ref=t.dataset.ref;if(ref){CG.decline("req",ref)}else if(o&&o.src!=="code")CG.decline(o.src,o.ref);V={v:"conn",msg:ref||o?.src!=="code"?"Đã từ chối.":""};render();return}
