@@ -90,6 +90,6 @@ C.myLinks=gvId=>Object.values(G.link).filter(l=>l.gvId===gvId).map(l=>Object.ass
 C.setLocal=function(sid,gvId,hvLocal){const l=G.link[sid];if(l&&l.gvId===gvId){l.hvLocal=hvLocal;W(db.doc('cg_link/'+sid).update({hvLocal}));bump()}};
 C.pendingOf=gvId=>({inv:G.inv.filter(i=>i.gvId===gvId&&i.st==='cho'),req:G.req.filter(r=>r.gvId===gvId&&r.st==='cho').map(r=>Object.assign({},r,{hv:G.hv[r.sid]||{}}))});
 C.tx=()=>{};/* bản thật không có dữ liệu mẫu */
-C.qr=()=>'';/* bản thật: dùng mã chữ và link, không vẽ QR minh hoạ */
+C.qr=function(code,size){size=size||120;const c=String(code||'');if(!window.qrcode||!/^(GV|M)-/.test(c))return'';try{const u=new URL(c.startsWith('M-')?'on-tap/index.html?moi='+c:'on-tap/?gv='+c,location.href).href;const q=qrcode(0,'M');q.addData(u);q.make();return'<div style="background:#fff;padding:6px;border-radius:10px;width:'+size+'px;height:'+size+'px;flex:none" role="img" aria-label="Mã QR '+c+'">'+q.createSvgTag({scalable:true,margin:0}).replace('<svg ','<svg style="width:100%;height:100%;display:block" ')+'</div>'}catch(e){return''}};/* QR mở thẳng app ôn tập: ?gv=mã giáo viên hoặc ?moi=mã mời */
 window.CONG=C;
 })();

@@ -90,6 +90,7 @@ dialog::backdrop{background:rgba(20,30,26,.5)}
 .note{background:var(--o2);color:#8A3D12;border-radius:12px;padding:10px 12px;font-size:13px}
 .sw{width:46px;height:28px;accent-color:var(--g)}
 </style>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js" onload="try{typeof render==='function'&&render()}catch(e){}"></script>
 <meta name="description" content="HOMei – quản lý học viên, xe, lịch dạy và thu chi cho giáo viên dạy lái.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="HOMei">
@@ -233,7 +234,7 @@ function ltRow(h){
 function ltNewBox(){
  if(!CG)return'';const ls=CG.myLinks(GVID).filter(l=>!l.hvLocal||!D.hv.some(h=>h.id===l.hvLocal)),pd=CG.pendingOf(GVID),np=pd.inv.length+pd.req.length;
  if(!ls.length&&!np)return'';
- return`<div class="wrap"><div class="card" style="border:2px solid var(--o);padding:6px 14px"><div class="b" style="padding-top:8px">Kết nối app ôn tập</div>${ls.map(l=>{const sug=D.hv.find(h=>!h.ltLink&&dig9(h.phone)&&dig9(h.phone)===dig9(l.hv.phone));return`<div class="li"><div style="flex:1;font-size:13px"><b>${esc(l.hv.name)}</b> · ${esc(l.hv.phone)}<br><span class="muted">vừa kết nối bằng mã giáo viên của bạn${sug?`, trùng số điện thoại với hồ sơ <b>${esc(sug.name)}</b>`:''}</span></div><button class="btn s" data-a="ltMatch" data-id="${l.sid}">Ghép hồ sơ</button></div>`}).join('')}${np?`<div class="li"><div style="flex:1;font-size:13px">${np} lời mời đang chờ học viên đồng ý</div></div>`:''}</div></div>`}
+ return`<div class="wrap"><div class="card" style="border:2px solid var(--o);padding:6px 14px"><div class="b" style="padding-top:8px">Kết nối app ôn tập</div>${ls.map(l=>{const sug=D.hv.find(h=>!h.ltLink&&dig9(h.phone)&&dig9(h.phone)===dig9(l.hv.phone));return`<div class="li"><div style="flex:1;font-size:13px"><b>${esc(l.hv.name||'Học viên '+(l.hv.code||''))}</b>${l.hv.phone?' · '+esc(l.hv.phone):''}<br><span class="muted">vừa kết nối bằng mã giáo viên của bạn${sug?`, trùng số điện thoại với hồ sơ <b>${esc(sug.name)}</b>`:''}</span></div><button class="btn s" data-a="ltMatch" data-id="${l.sid}">Ghép hồ sơ</button></div>`}).join('')}${np?`<div class="li"><div style="flex:1;font-size:13px">${np} lời mời đang chờ học viên đồng ý</div></div>`:''}</div></div>`}
 function ltView(h){const p=h.ltP;if(!p)return;
  openD('Lý thuyết · '+h.name,`<div class="grid2"><div class="stat"><b>${p.ok+p.ng}/${p.tot}</b><span class="sm muted">câu đã làm (hạng ${esc(p.hang)})</span></div><div class="stat"><b>${p.ok+p.ng?Math.round(p.ok/(p.ok+p.ng)*100):0}%</b><span class="sm muted">làm đúng (${p.ok} đúng · ${p.ng} sai)</span></div></div>
  <div class="card" style="border:1px solid var(--line);padding:4px 14px"><div class="li"><div style="flex:1;font-size:13px">Câu điểm liệt đang sai</div><b style="color:${p.lietSai?'var(--red)':'var(--ok)'}">${p.lietSai}/${p.lietTot}</b></div><div class="li"><div style="flex:1;font-size:13px">Học gần nhất</div><b>${p.last?fd(dstr(p.last))+'/'+dstr(p.last).slice(2,4):'—'}</b></div><div class="li"><div style="flex:1;font-size:13px">Đề thi hiện hành</div><b>${p.n} câu, đạt từ ${p.pass}</b></div></div>
@@ -258,12 +259,12 @@ function ltAct(a,id,k){
  case'hvCodeGo2':{const s=CG.hvByCode(id);if(!s){toast('Không tìm thấy mã học viên này');return true}
   const L=CG.linkOf(s.sid);if(L&&L.gvId===GVID){toast('Học viên này đã kết nối với bạn rồi');return true}
   const sug=D.hv.find(h=>!h.ltLink&&dig9(h.phone)&&dig9(h.phone)===dig9(s.phone));
-  openD('Thêm học viên bằng mã',`<div class="card" style="border:1px solid var(--line)"><b>${esc(s.name)}</b><div class="sm muted">${esc(s.phone)} · ${esc(s.code)}</div></div>${hvPick('to',sug?sug.id:'__new','Ghép vào hồ sơ')}${sug?`<div class="sm" style="color:var(--ok)">Gợi ý: trùng số điện thoại với hồ sơ ${esc(sug.name)}. Kiểm tra lại trước khi lưu.</div>`:''}<div class="note">Học viên sẽ thấy yêu cầu trong app ôn tập và phải bấm Đồng ý thì bạn mới xem được tiến độ.</div>`,
+  openD('Thêm học viên bằng mã',`<div class="card" style="border:1px solid var(--line)"><b>${esc(s.name||"Học viên chưa ghi tên")}</b><div class="sm muted">${s.phone?esc(s.phone)+" · ":""}${esc(s.code)}</div></div>${hvPick('to',sug?sug.id:'__new','Ghép vào hồ sơ')}${sug?`<div class="sm" style="color:var(--ok)">Gợi ý: trùng số điện thoại với hồ sơ ${esc(sug.name)}. Kiểm tra lại trước khi lưu.</div>`:''}<div class="note">Học viên sẽ thấy yêu cầu trong app ôn tập và phải bấm Đồng ý thì bạn mới xem được tiến độ.</div>`,
    `<button type="button" class="btn l" data-a="close">Huỷ</button><button type="button" class="btn" data-a="dsave">Gửi yêu cầu</button>`,
-   o=>{let h=D.hv.find(z=>z.id===o.to);if(!h){h={id:uid('h'),name:s.name,phone:s.phone,hang:'B2',fee:0,paid:0,start:TODAY(),dat:0,lt:0,ltLast:'',status:'moi',note:''};D.hv.unshift(h)}CG.request(GVID,s.sid,h.id);toast('Đã gửi, chờ học viên đồng ý')});return true}
+   o=>{let h=D.hv.find(z=>z.id===o.to);if(!h){h={id:uid('h'),name:s.name||('Học viên '+s.code),phone:s.phone||'',hang:'B2',fee:0,paid:0,start:TODAY(),dat:0,lt:0,ltLast:'',status:'moi',note:''};D.hv.unshift(h)}CG.request(GVID,s.sid,h.id);toast('Đã gửi, chờ học viên đồng ý')});return true}
  case'ltMatch':{const l=CG.myLinks(GVID).find(x=>x.sid===id);if(!l)return false;const sug=D.hv.find(h=>!h.ltLink&&dig9(h.phone)&&dig9(h.phone)===dig9(l.hv.phone));
   openD('Ghép hồ sơ học viên',`<div class="card" style="border:1px solid var(--line)"><b>${esc(l.hv.name)}</b><div class="sm muted">${esc(l.hv.phone)} · kết nối ${fd(dstr(l.at))}</div></div>${hvPick('to',sug?sug.id:'__new','Ghép vào hồ sơ')}${sug?`<div class="sm" style="color:var(--ok)">Gợi ý: trùng số điện thoại với hồ sơ ${esc(sug.name)}. Kiểm tra lại trước khi lưu.</div>`:''}`,null,
-   o=>{let h=D.hv.find(z=>z.id===o.to);if(!h){h={id:uid('h'),name:l.hv.name,phone:l.hv.phone,hang:'B2',fee:0,paid:0,start:TODAY(),dat:0,lt:0,ltLast:'',status:'moi',note:''};D.hv.unshift(h)}CG.setLocal(l.sid,GVID,h.id);toast('Đã ghép vào hồ sơ '+h.name)});return true}
+   o=>{let h=D.hv.find(z=>z.id===o.to);if(!h){h={id:uid('h'),name:l.hv.name||('Học viên '+(l.hv.code||'')).trim(),phone:l.hv.phone||'',hang:'B2',fee:0,paid:0,start:TODAY(),dat:0,lt:0,ltLast:'',status:'moi',note:''};D.hv.unshift(h)}CG.setLocal(l.sid,GVID,h.id);toast('Đã ghép vào hồ sơ '+h.name)});return true}
  }
  return null}
 

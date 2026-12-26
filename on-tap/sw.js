@@ -1,5 +1,5 @@
 /* Ôn tập 600 câu: lưu sẵn để mở được khi mạng yếu */
-const V='ontap600-v3',CORE=['./','index.html','questions.json','manifest.webmanifest','icon-192.png'];
+const V='ontap600-v4',CORE=['./','index.html','questions.json','manifest.webmanifest','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==V).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==location.origin)return;
