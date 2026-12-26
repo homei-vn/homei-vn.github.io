@@ -201,7 +201,9 @@ function plan(){
 
 function markSel(p,j){document.querySelectorAll(`[data-${p}]`).forEach(b=>b.classList.toggle("sel",+b.dataset[p]===j));const c=document.querySelector(`[data-${p}ok]`);if(c){c.disabled=false;c.style.opacity=""}}
 function centerStrip(){const st=document.getElementById("strip"),c=st?.querySelector(".cur");if(c)st.scrollLeft=c.offsetLeft-st.offsetLeft-st.clientWidth/2+c.offsetWidth/2}
-function render(){document.getElementById("top").hidden=V.v!=="intro";app.innerHTML=nav()+{intro,diag,result,plan:planV,lesson,look,lock,home,sets,exam,drill,chap,sign,tip,conn}[V.v]();window.scrollTo(0,0);centerStrip();try{if(V.v==="exam"&&V.E&&!V.E.done)preload(V.E.qs);else if(V.v==="drill"&&V.L&&V.L.length)preload(V.L.slice(Math.max(0,V.i-2),V.i+6))}catch(e){}
+function keepCur(){if(V.v==="exam"&&V.E&&!V.E.done){const{sel,...c}=V.E;S.cur=c;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
+function finCur(){const c=S.cur;if(!c||Date.now()<c.end)return;const h=S.hang,v=V;S.hang=c.hang||h;V={v:"exam",E:c};submit();S.note=`Đề làm dở (${c.set!=null?"Đề "+(c.set+1):"đề ngẫu nhiên"}, hạng ${S.hang}) đã hết giờ nên được tự động nộp: ${c.sc}/${c.qs.length} câu, ${c.pass?"đạt":"không đạt"}.`;S.hang=h;V=v;save()}
+function render(){keepCur();document.getElementById("top").hidden=V.v!=="intro";app.innerHTML=nav()+{intro,diag,result,plan:planV,lesson,look,lock,home,sets,exam,drill,chap,sign,tip,conn,hist,hist1}[V.v]();window.scrollTo(0,0);centerStrip();try{if(V.v==="exam"&&V.E&&!V.E.done)preload(V.E.qs);else if(V.v==="drill"&&V.L&&V.L.length)preload(V.L.slice(Math.max(0,V.i-2),V.i+6))}catch(e){}
   if(V.v==="exam"&&!V.E.done&&!TM)TM=setInterval(tick,1000)}
 
 function intro(){
@@ -352,7 +354,7 @@ function makeExam(setIdx){
   const lq=pick(P0.filter(q=>L.has(q.n)),1,setIdx??0);
   let out=[...lq];
   cfg.mix.forEach((cnt,ci)=>{if(cnt)out.push(...pick(P0.filter(q=>q.c===ci+1&&!L.has(q.n)),cnt,setIdx??0))});
-  return {qs:out.sort((a,b)=>a.n-b.n).map(q=>q.n),liet:lq[0]?.n,set:setIdx,ans:{},i:0,end:Date.now()+cfg.t*60000,done:false};
+  return {qs:out.sort((a,b)=>a.n-b.n).map(q=>q.n),liet:lq[0]?.n,set:setIdx,ans:{},i:0,start:Date.now(),end:Date.now()+cfg.t*60000,done:false,hang:S.hang};
 }
 function stats(){const P0=pool();let ok=0,ng=0;P0.forEach(q=>{const v=S.ans[k(q)];if(v===true)ok++;else if(v===false)ng++});return{tot:P0.length,ok,ng}}
 function nav(){const on=V.v in TR;return `<div class="nav"><button data-go="home" aria-current="${on}">Ôn tập truyền thống</button><button data-go="${S.prof?"plan":"intro"}" aria-current="${!on}">Học theo nguyên lý${UNL?"":" 🚧"}</button></div>`}
@@ -374,11 +376,48 @@ function home(){
   <div class="card stack"><div class="lrow"><b>Tiến độ ôn tập</b><b style="color:var(--blue)">${w}/${s.tot} câu</b></div>
     <div class="bar" style="height:10px"><i style="width:${s.tot?Math.round(w/s.tot*100):0}%"></i></div>
     <p class="note" style="margin:0"><span style="color:var(--ok)">●</span> Đúng ${s.ok} &nbsp; <span style="color:var(--red)">●</span> Sai ${s.ng} &nbsp; ● Chưa làm ${s.tot-w}</p></div>
+  ${S.note?`<div class="card stack" style="border-left:6px solid var(--yel);border-radius:0 12px 12px 0"><p style="margin:0">${S.note}</p><button class="btn ghost" data-nnote="1">Đã hiểu</button></div>`:""}
+  ${curCard()}
   ${connCard()}${CG?home2():""}
+  ${histRow()}
   <div class="tiles">${TILE.map(([id,t,c,f])=>`<button class="tile" style="background:${c};color:${f}" data-tile="${id}">${id==="liet"&&isA()?"20 câu điểm liệt":t}<small>${sub(id,cfg)}</small></button>`).join("")}</div>
   
   </div>`;
 }
+function curCard(){const c=S.cur;if(!c||c.done)return "";const left=c.end-Date.now();if(left<=0)return "";const nd=Object.keys(c.ans||{}).length;
+  return `<div class="card stack" style="border:2px solid var(--blue)"><div class="lrow"><b>Đề đang làm dở</b><span class="timer" style="font-size:16px">còn ${fmt(left)}</span></div>
+  <p class="note" style="margin:0">${c.set!=null?"Đề "+(c.set+1):"Đề ngẫu nhiên"} · hạng ${c.hang} · đã chọn ${nd}/${c.qs.length} câu. Đồng hồ vẫn chạy khi bạn tạm dừng.</p>
+  <div class="lrow"><button class="btn ghost" data-drop="1">Bỏ đề này</button><button class="btn" data-resume="1">Làm tiếp →</button></div></div>`}
+const hLog=()=>(S.exlog||[]).map((e,i)=>({...e,_i:i})).filter(e=>e.hang===S.hang);
+const hdt=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+" · "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
+function histRow(){const L=hLog();const last=L[L.length-1];
+  return `<button class="prow" data-hist="1" style="width:100%"><span class="n">⏱</span><span class="t"><b>Lịch sử thi</b><span class="note">${L.length?`${L.length} lần · đạt ${L.filter(e=>e.pass).length} · gần nhất ${last.sc}/${last.n} ${last.pass?"đạt":"trượt"}`:"Chưa có lần thi nào ở hạng "+S.hang}</span></span></button>`}
+function hist(){const L=hLog(),cfg=EX[S.hang],lim=V.lim||20;
+  const back=`<button class="back" data-go="home">← Ôn tập truyền thống</button>`;
+  if(!L.length)return `<div class="stack">${back}<h2>Lịch sử thi · Hạng ${S.hang}</h2><div class="card"><p style="margin:0">Bạn chưa thi lần nào ở hạng ${S.hang}. Làm một đề ngẫu nhiên hoặc một bộ đề, kết quả sẽ hiện ở đây.</p></div></div>`;
+  const ok=L.filter(e=>e.pass).length,avg=(L.reduce((a,e)=>a+e.sc,0)/L.length).toFixed(1).replace(".",","),T=L.slice(-10),mx=cfg.n;
+  const stat=(l,v,c)=>`<div class="card" style="padding:10px 12px"><p class="note" style="margin:0">${l}</p><p style="margin:0;font-size:22px;font-weight:800;${c?"color:"+c:""}">${v}</p></div>`;
+  return `<div class="stack">${back}<h2>Lịch sử thi · Hạng ${S.hang}</h2>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">${stat("Đã thi",L.length)}${stat("Đạt",ok,"var(--ok)")}${stat("Điểm TB",avg)}</div>
+  <div class="card"><p class="note" style="margin:0 0 8px">Điểm ${T.length} lần gần nhất · vạch vàng là mức đạt ${cfg.pass}/${mx}</p>
+  <div style="display:flex;align-items:flex-end;gap:5px;height:90px;position:relative">
+  <div style="position:absolute;left:0;right:0;bottom:${Math.round(cfg.pass/mx*90)}px;border-top:2px dashed var(--yel)"></div>
+  ${T.map(e=>`<div title="${e.sc}/${e.n}" style="flex:1;height:${Math.max(4,Math.round(e.sc/mx*90))}px;background:${e.pass?"var(--ok)":"var(--red)"};border-radius:4px 4px 0 0"></div>`).join("")}</div></div>
+  ${L.slice().reverse().slice(0,lim).map(e=>{const why=!e.lietOk?`sai câu điểm liệt${e.liet?" "+e.liet:""}`:e.sc<cfg.pass?`thiếu ${cfg.pass-e.sc} câu`:"";
+    const info=[hdt(e.at),e.dur!=null?Math.max(1,Math.round(e.dur/60000))+" phút":"",why].filter(Boolean).join(" · ");
+    return `<button class="card" ${e.qs?`data-hi="${e._i}"`:"disabled"} style="text-align:left;font:inherit;color:inherit;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;border-left:6px solid ${e.pass?"var(--ok)":"var(--red)"};border-radius:0 12px 12px 0">
+    <span><b>${e.set!=null?"Đề "+(e.set+1):"Ngẫu nhiên"} · ${e.sc}/${e.n}</b><br><span class="note">${info}</span></span>
+    <span style="font-weight:800;white-space:nowrap;color:${e.pass?"var(--ok)":"var(--red)"}">${e.pass?"Đạt":"Trượt"}${e.qs?" ›":""}</span></button>`}).join("")}
+  ${L.length>lim?`<button class="btn ghost full" data-more="1">Xem thêm</button>`:""}
+  ${L.some(e=>!e.qs)?`<p class="note" style="margin:0">Các lần thi trước khi có mục này chỉ lưu điểm, không xem lại được từng câu.</p>`:""}</div>`}
+function hist1(){const e=V.e;if(!e||!e.qs){V={v:"hist"};return hist()}const cfg=EX[e.hang]||EX[S.hang];
+  return `<div class="stack"><button class="back" data-hist="1">← Lịch sử thi</button>
+  <div class="card stack" style="border-left:6px solid ${e.pass?"var(--ok)":"var(--red)"};border-radius:0 12px 12px 0">
+  <p class="note" style="margin:0">${e.set!=null?"Đề "+(e.set+1):"Đề ngẫu nhiên"} · hạng ${e.hang} · ${hdt(e.at)}${e.dur!=null?" · "+Math.max(1,Math.round(e.dur/60000))+" phút":""}</p>
+  <h2 style="color:${e.pass?"var(--ok)":"var(--red)"}">${e.pass?"ĐẠT":"KHÔNG ĐẠT"} · ${e.sc}/${e.n}</h2>
+  ${!e.lietOk?`<p style="margin:0">Sai câu điểm liệt (câu ${e.liet}).</p>`:e.sc<cfg.pass?`<p style="margin:0">Cần đúng từ ${cfg.pass} câu.</p>`:""}</div>
+  <div class="qgrid">${e.qs.map((n,i)=>`<button data-exrev2="${n}" class="${e.pk[i]===byN(n).a?"ok":"ng"}">${i+1}</button>`).join("")}</div>
+  ${e.qs.map((n,i)=>qvR(byN(n),e.pk[i]<0?undefined:e.pk[i],n===e.liet)).join("")}</div>`}
 function sub(id,cfg){
   if(id==="rand")return `${cfg.n} câu · ${cfg.t} phút`;
   if(id==="sets"){const b=(S.sets||{})[S.hang]||{};const d=Object.values(b).filter(x=>x.pass).length;return `${NSET} bộ · đạt ${d}`}
@@ -402,7 +441,7 @@ function exam(){
   if(E.done)return examRes();
   const q=byN(E.qs[E.i]),sel=E.sel,saved=E.ans[q.n],last=E.i===E.qs.length-1,nd=Object.keys(E.ans).length;
   return `<div class="stack" style="gap:10px">
-  <div class="lrow"><button class="back" data-exquit="1">← Thoát</button><div class="tmw ${nagOn()?"nag":""}" id="tmw"><span class="timer" id="tm">${fmt(E.end-Date.now())}</span><span class="bub" role="status">Học cho nghiêm chỉnh, tôi đang nhìn trò đó! 👀</span></div></div>
+  <div class="lrow"><button class="back" data-exquit="1">← Tạm dừng</button><div class="tmw ${nagOn()?"nag":""}" id="tmw"><span class="timer" id="tm">${fmt(E.end-Date.now())}</span><span class="bub" role="status">Học cho nghiêm chỉnh, tôi đang nhìn trò đó! 👀</span></div></div>
   <div class="qgrid strip" id="strip">${E.qs.map((n,i)=>`<button data-exgo="${i}" class="${n in E.ans?"a":""} ${i===E.i?"cur":""}" aria-label="Câu ${i+1}">${i+1}</button>`).join("")}</div>
   <div class="card" id="qc"><p class="note" style="margin:0">Câu ${E.i+1}/${E.qs.length}${saved!==undefined?` · đã chọn đáp án ${saved+1}`:""}</p>
   ${qimg(q)}
@@ -414,13 +453,13 @@ function exam(){
   </div>`;
 }
 function submit(){
-  const E=V.E;E.done=true;S.wc=S.wc||{};
+  const E=V.E;E.done=true;delete S.cur;S.wc=S.wc||{};
   E.qs.forEach(n=>{const q=byN(n),a=E.ans[n];if(a===undefined)return;setA(q,a===q.a);if(a!==q.a)S.wc[n]=(S.wc[n]||0)+1});
   E.qs.forEach(n=>{if(E.ans[n]===undefined)S.wc[n]=(S.wc[n]||0)+1});
   E.sc=E.qs.filter(n=>E.ans[n]===byN(n).a).length;
   E.lietOk=E.liet==null||E.ans[E.liet]===byN(E.liet).a;
   E.pass=E.sc>=EX[S.hang].pass&&E.lietOk;
-  S.exlog=(S.exlog||[]).concat({at:Date.now(),hang:S.hang,sc:E.sc,n:E.qs.length,pass:E.pass,lietOk:E.lietOk,set:E.set}).slice(-30);
+  S.exlog=(S.exlog||[]).concat({at:Math.min(Date.now(),E.end),hang:S.hang,sc:E.sc,n:E.qs.length,pass:E.pass,lietOk:E.lietOk,set:E.set,liet:E.liet,qs:E.qs,pk:E.qs.map(n=>E.ans[n]??-1),dur:E.start?Math.max(0,Math.min(Date.now(),E.end)-E.start):null}).slice(-30);
   if(E.set!=null){S.sets=S.sets||{};const b=S.sets[S.hang]=S.sets[S.hang]||{};const old=b[E.set];if(!old||E.sc>=old.sc)b[E.set]={sc:E.sc,pass:E.pass}}
   save();
 }
@@ -488,12 +527,12 @@ function tip(){
 const CG=window.CONG||null;
 function setA(q,v){S.ans[k(q)]=v;S.at=S.at||{};S.at[k(q)]=Date.now()}
 const fdt=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
-function summ(){
+function summ(){/*slim*/
   const P0=pool(),L=S.link,base=L&&!L.share?L.at:0,AT=S.at||{};
   const cnt=q=>(k(q) in S.ans)&&(!base||(AT[k(q)]||0)>=base);
   let ok=0,ng=0;P0.forEach(q=>{if(!cnt(q))return;if(S.ans[k(q)]===true)ok++;else ng++});
   const ln=new Set(lietN()),lietSai=P0.filter(q=>ln.has(q.n)&&cnt(q)&&S.ans[k(q)]===false).length;
-  const ex=(S.exlog||[]).filter(e=>e.at>=base&&e.hang===S.hang).slice(-5);
+  const ex=(S.exlog||[]).filter(e=>e.at>=base&&e.hang===S.hang).slice(-5).map(({at,hang,sc,n,pass,lietOk,set})=>({at,hang,sc,n,pass,lietOk,set}));
   const ts=Object.values(AT).filter(t=>t>=base).concat(ex.map(e=>e.at));
   return {hang:S.hang,tot:P0.length,ok,ng,lietSai,lietTot:ln.size,ex,last:ts.length?Math.max(...ts):null,
     ready:ex.length>=3&&ex.slice(-3).every(e=>e.pass),pass:EX[S.hang].pass,n:EX[S.hang].n,share:!!(L&&L.share)};
@@ -584,7 +623,7 @@ function cg(a,t){
 }
 window.addEventListener("storage",e=>{if(CG&&e.key===CG.KEY&&(V.v==="home"||(V.v==="conn"&&!V.offer))){try{syncUp()}catch(x){}render()}});
 
-const TR={home:1,sets:1,exam:1,drill:1,chap:1,sign:1,tip:1,conn:1};
+const TR={home:1,sets:1,exam:1,drill:1,chap:1,sign:1,tip:1,conn:1,hist:1,hist1:1};
 function startDrill(title,L,o={}){V={v:"drill",title,L,i:o.i||0,pk:{},from:o.from||"home",empty:o.empty};render()}
 function tile(id){
   const P0=pool();
@@ -625,7 +664,13 @@ app.addEventListener("click",e=>{
   if(d.exok){const E=V.E;if(E.sel===undefined)return;E.ans[E.qs[E.i]]=E.sel;if(E.i<E.qs.length-1){E.i++;E.sel=E.ans[E.qs[E.i]]}render();return}
   if(d.exgo!==undefined){V.E.i=+d.exgo;V.E.sel=V.E.ans[V.E.qs[V.E.i]];render();return}
   if(d.exsub){const left=V.E.qs.length-Object.keys(V.E.ans).length;if(left&&!t.dataset.sure){t.dataset.sure=1;t.textContent="Còn "+left+" câu chưa chọn. Bấm lần nữa để nộp";return}submit();render();return}
-  if(d.exquit){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="Bấm lần nữa để thoát (bài không được lưu)";return}V={v:"home"};render();return}
+  if(d.exquit){V={v:"home"};render();return}
+  if(d.resume){finCur();if(S.cur){S.hang=S.cur.hang||S.hang;V={v:"exam",E:S.cur};}render();return}
+  if(d.drop){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="Bấm lần nữa để bỏ đề";return}delete S.cur;save();render();return}
+  if(d.hist!==undefined){V={v:"hist",lim:20};render();return}
+  if(d.hi!==undefined){V={v:"hist1",e:(S.exlog||[])[+d.hi]};render();return}
+  if(d.nnote){delete S.note;save();render();return}
+  if(d.exrev2!==undefined){document.getElementById("r-"+d.exrev2)?.scrollIntoView({block:"start"});return}
   if(d.exrev!==undefined){document.getElementById("r-"+V.E.qs[+d.exrev])?.scrollIntoView({block:"start"});return}
   if(d.retry){V={v:"exam",E:V.E.set!=null?makeExam(V.E.set):makeExam(null)};render();return}
   if(d.dr!==undefined){V.sel=+d.dr;markSel("dr",+d.dr);return}
@@ -652,7 +697,7 @@ app.addEventListener("input",e=>{if(e.target.id!=="s")return;V.s=e.target.value;
   const pos=e.target.selectionStart;render();const s=document.getElementById("s");s.focus();s.setSelectionRange(pos,pos)});
 
 app.innerHTML='<p class="note">Đang tải bộ câu hỏi…</p>';
-fetch("questions.json").then(r=>r.json()).then(j=>{Q=j;openInvite();try{syncUp()}catch(e){}render()}).catch(()=>{app.innerHTML='<p>Không tải được bộ câu hỏi. Bạn thử tải lại trang.</p>'});
+fetch("questions.json").then(r=>r.json()).then(j=>{Q=j;try{finCur()}catch(e){}openInvite();try{syncUp()}catch(e){}render()}).catch(()=>{app.innerHTML='<p>Không tải được bộ câu hỏi. Bạn thử tải lại trang.</p>'});
 }
 </script>
 
