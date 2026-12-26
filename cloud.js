@@ -18,13 +18,20 @@ const CSS=`#hmA{position:fixed;inset:0;z-index:9999;background:linear-gradient(1
 #hmA .b.l{background:#eef3f1;color:#1f7a55}#hmA .lk{background:none;border:0;color:#1f7a55;font-size:14px;padding:10px 0 0;text-decoration:underline}
 #hmA .e{color:#c23b3b;font-size:14px;margin-top:10px;min-height:1em}#hmA .ok{color:#1f7a55}#hmA .ft{color:#b9c8c2;font-size:13px;text-align:center;margin-top:18px}
 #hmA .ft a{color:#fff}#hmA .tb{display:flex;gap:6px;background:#eef3f1;border-radius:12px;padding:4px;margin-bottom:6px}#hmA .tb button{flex:1;border:0;background:none;padding:9px;border-radius:9px;font-weight:700;color:#5b6563;font-size:15px}
-#hmA .tb button.on{background:#fff;color:#1b1f1e;box-shadow:0 1px 3px rgba(0,0,0,.12)}#hmA .ld{text-align:center;padding:60px 0;color:#b9c8c2}`;
-function shell(inner){let el=$('#hmA');if(!el){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);el=document.createElement('div');el.id='hmA';document.body.appendChild(el)}
- el.innerHTML=`<div class="w"><h1>HOMei</h1><div class="s">Quản lý học viên, xe, lịch dạy và thu chi cho giáo viên dạy lái</div>${inner}<div class="ft">Học viên ôn lý thuyết? <a href="on-tap/">Mở Ôn tập 600 câu ›</a></div></div>`;return el}
-function loading(t){shell(`<div class="ld">${esc(t||'Đang tải…')}</div>`)}
-function fatal(t){shell(`<div class="c"><b>Có lỗi</b><div class="e">${esc(t)}</div><button class="b" onclick="location.reload()">Tải lại</button></div>`)}
-let MODE='in';
-function form(msg,ok){const up=MODE==='up',fg=MODE==='fg';
+#hmA .tb button.on{background:#fff;color:#1b1f1e;box-shadow:0 1px 3px rgba(0,0,0,.12)}#hmA .ld{text-align:center;padding:60px 0;color:#b9c8c2}
+#hmA .pk{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#f3f7f5;border:1px solid #dbe6e1;border-radius:14px;padding:14px;margin-top:12px;color:#1b1f1e;text-decoration:none;font:inherit}
+#hmA .pk b{display:block;font-size:17px}#hmA .pk small{display:block;color:#5b6563;font-size:13px;margin-top:2px}#hmA .pk>span:last-child{margin-left:auto;font-size:22px;color:#1f7a55}#hmA .pi{font-size:28px}`;
+function shell(inner,nofoot){let el=$('#hmA');if(!el){const st=document.createElement('style');st.textContent=CSS;document.head.appendChild(st);el=document.createElement('div');el.id='hmA';document.body.appendChild(el)}
+ el.innerHTML=`<div class="w"><h1>HOMei</h1><div class="s">${MODE==='pick'?'Ôn lý thuyết cho học viên · Quản lý dạy lái cho giáo viên':'Quản lý học viên, xe, lịch dạy và thu chi cho giáo viên dạy lái'}</div>${inner}${nofoot?'':'<div class="ft"><a href="#" data-pick>‹ Tôi là học viên</a></div>'}</div>`;return el}
+function loading(t){shell(`<div class="ld">${esc(t||'Đang tải…')}</div>`,true)}
+function fatal(t){shell(`<div class="c"><b>Có lỗi</b><div class="e">${esc(t)}</div><button class="b" onclick="location.reload()">Tải lại</button></div>`,true)}
+let MODE=(()=>{try{return localStorage.getItem('homei_role')==='gv'?'in':'pick'}catch{return'pick'}})();
+function pick(){const el=shell(`<div class="c"><b style="font-size:18px">Bạn là ai?</b>
+ <a class="pk" href="on-tap/"><span class="pi">📘</span><span><b>Tôi là học viên</b><small>Ôn 600 câu lý thuyết, thi thử. Không cần tài khoản.</small></span><span>›</span></a>
+ <button type="button" class="pk" data-m="in"><span class="pi">🚗</span><span><b>Tôi là giáo viên</b><small>Đăng nhập để quản lý học viên, xe, lịch, thu chi.</small></span><span>›</span></button>
+ <div style="font-size:13px;color:#7a8583;margin-top:12px">Học viên được thầy/cô gửi link mời thì cứ mở đúng link đó, app tự đưa vào bước kết nối.</div></div>`,true);
+ el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;try{localStorage.setItem('homei_role','gv')}catch{}form()})}
+function form(msg,ok){if(MODE==='pick')return pick();const up=MODE==='up',fg=MODE==='fg';
  const el=shell(`<div class="c">${fg?'<b>Lấy lại mật khẩu</b><div style="font-size:14px;color:#5b6563;margin-top:4px">Nhập email đã đăng ký, chúng tôi gửi link đặt mật khẩu mới.</div>':`<div class="tb"><button type="button" class="${up?'':'on'}" data-m="in">Đăng nhập</button><button type="button" class="${up?'on':''}" data-m="up">Tạo tài khoản</button></div>`}
  <form id="hmF" autocomplete="on">${up?`<label>Họ tên</label><input name="name" autocomplete="name" placeholder="VD: Nguyễn Văn Hùng" required><label>Số điện thoại</label><input name="phone" type="tel" autocomplete="tel" placeholder="VD: 0912 000 111" required>`:''}
  <label>Email</label><input name="email" type="email" autocomplete="${up?'email':'username'}" inputmode="email" autocapitalize="off" required>
@@ -32,6 +39,7 @@ function form(msg,ok){const up=MODE==='up',fg=MODE==='fg';
  <div class="e ${ok?'ok':''}">${esc(msg||'')}</div><button class="b" type="submit">${fg?'Gửi link':up?'Tạo tài khoản':'Đăng nhập'}</button></form>
  ${fg?'<button class="lk" data-m="in">‹ Quay lại đăng nhập</button>':up?'<div style="font-size:12px;color:#7a8583;margin-top:10px">Tạo tài khoản là bạn đồng ý dùng app đúng mục đích quản lý dạy lái. Dữ liệu của bạn chỉ mình bạn xem được.</div>':'<button class="lk" data-m="fg">Quên mật khẩu?</button>'}</div>`);
  el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MODE=b.dataset.m;form()});
+ el.querySelector('[data-pick]').onclick=e=>{e.preventDefault();MODE='pick';try{localStorage.removeItem('homei_role')}catch{}form()};
  $('#hmF').onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));const btn=e.target.querySelector('.b'),er=e.target.querySelector('.e');
   const em=String(o.email||'').trim();btn.disabled=true;er.className='e';er.textContent='Đang xử lý…';
   try{if(fg){await auth.sendPasswordResetEmail(em);MODE='in';form('Đã gửi link vào '+em+'. Mở email (kể cả mục Spam) để đặt mật khẩu mới.',true);return}
@@ -93,7 +101,7 @@ auth.onAuthStateChanged(async u=>{if(!u){U=null;if(unsub){unsub();unsub=null}if(
 function start(){if(window.HM_started){window.HM_set&&window.HM_set(D0);$('#hmA')?.remove();return}window.HM_started=true;
  if(window.CONG)try{CONG.init({role:'gv',uid:U.uid,db,gvCode:META&&META.gvCode,saveCode:c=>ref.set({gvCode:c},{merge:true}).catch(()=>{})})}catch(e){console.warn(e)}
  const src=$('#mainjs').textContent,s=document.createElement('script');s.textContent=src;document.body.appendChild(s);$('#hmA')?.remove()}
-function lockedView(m){shell(`<div class="c"><b>Tài khoản đang tạm khoá</b><div style="margin-top:8px;font-size:15px">${esc(m.lockNote||'Tài khoản vi phạm quy định sử dụng.')}</div><div style="font-size:14px;color:#5b6563;margin-top:8px">Dữ liệu của bạn vẫn được giữ nguyên. Liên hệ ban quản trị HOMei để được mở lại.</div><button class="b l" onclick="HMC.logout()">Đăng xuất</button></div>`)}
+function lockedView(m){shell(`<div class="c"><b>Tài khoản đang tạm khoá</b><div style="margin-top:8px;font-size:15px">${esc(m.lockNote||'Tài khoản vi phạm quy định sử dụng.')}</div><div style="font-size:14px;color:#5b6563;margin-top:8px">Dữ liệu của bạn vẫn được giữ nguyên. Liên hệ ban quản trị HOMei để được mở lại.</div><button class="b l" onclick="HMC.logout()">Đăng xuất</button></div>`,true)}
 window.addEventListener('online',()=>{if(dirty)sched()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&dirty){clearTimeout(timer);push()}});
 window.addEventListener('beforeunload',e=>{if(dirty||busy){push();e.preventDefault();e.returnValue=''}});
