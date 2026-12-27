@@ -258,10 +258,10 @@ function ltAct(a,id,k){
  case'hvCodeGo':{const _c=$('#df').elements.code.value;if(!_c.trim()){toast('Nhập mã học viên');return true}toast('Đang tìm…');CG.find(_c).then(()=>ltAct('hvCodeGo2',_c),()=>toast('Chưa kết nối được máy chủ'));return true}
  case'hvCodeGo2':{const s=CG.hvByCode(id);if(!s){toast('Không tìm thấy mã học viên này');return true}
   const L=CG.linkOf(s.sid);if(L&&L.gvId===GVID){toast('Học viên này đã kết nối với bạn rồi');return true}
-  const sug=D.hv.find(h=>!h.ltLink&&dig9(h.phone)&&dig9(h.phone)===dig9(s.phone));
-  openD('Thêm học viên bằng mã',`<div class="card" style="border:1px solid var(--line)"><b>${esc(s.name||"Học viên chưa ghi tên")}</b><div class="sm muted">${s.phone?esc(s.phone)+" · ":""}${esc(s.code)}</div></div>${hvPick('to',sug?sug.id:'__new','Ghép vào hồ sơ')}${sug?`<div class="sm" style="color:var(--ok)">Gợi ý: trùng số điện thoại với hồ sơ ${esc(sug.name)}. Kiểm tra lại trước khi lưu.</div>`:''}<div class="note">Học viên sẽ thấy yêu cầu trong app ôn tập và phải bấm Đồng ý thì bạn mới xem được tiến độ.</div>`,
+  const sug=null;
+  openD('Thêm học viên bằng mã',`<div class="card" style="border:1px solid var(--line)"><b>Học viên ${esc(s.code)}</b><div class="sm muted">Tên và số điện thoại chỉ hiện khi học viên bấm đồng ý kết nối.</div></div>${hvPick('to',sug?sug.id:'__new','Ghép vào hồ sơ')}${sug?`<div class="sm" style="color:var(--ok)">Gợi ý: trùng số điện thoại với hồ sơ ${esc(sug.name)}. Kiểm tra lại trước khi lưu.</div>`:''}<div class="note">Học viên sẽ thấy yêu cầu trong app ôn tập và phải bấm Đồng ý thì bạn mới xem được tiến độ.</div>`,
    `<button type="button" class="btn l" data-a="close">Huỷ</button><button type="button" class="btn" data-a="dsave">Gửi yêu cầu</button>`,
-   o=>{let h=D.hv.find(z=>z.id===o.to);if(!h){h={id:uid('h'),name:s.name||('Học viên '+s.code),phone:s.phone||'',hang:'B2',fee:0,paid:0,start:TODAY(),dat:0,lt:0,ltLast:'',status:'moi',note:''};D.hv.unshift(h)}CG.request(GVID,s.sid,h.id);toast('Đã gửi, chờ học viên đồng ý')});return true}
+   o=>{let h=D.hv.find(z=>z.id===o.to);if(!h){h={id:uid('h'),name:'Học viên '+s.code,phone:'',hang:'B2',fee:0,paid:0,start:TODAY(),dat:0,lt:0,ltLast:'',status:'moi',note:''};D.hv.unshift(h)}CG.request(GVID,s.sid,h.id);toast('Đã gửi, chờ học viên đồng ý')});return true}
  case'ltMatch':{const l=CG.myLinks(GVID).find(x=>x.sid===id);if(!l)return false;const sug=D.hv.find(h=>!h.ltLink&&dig9(h.phone)&&dig9(h.phone)===dig9(l.hv.phone));
   openD('Ghép hồ sơ học viên',`<div class="card" style="border:1px solid var(--line)"><b>${esc(l.hv.name)}</b><div class="sm muted">${esc(l.hv.phone)} · kết nối ${fd(dstr(l.at))}</div></div>${hvPick('to',sug?sug.id:'__new','Ghép vào hồ sơ')}${sug?`<div class="sm" style="color:var(--ok)">Gợi ý: trùng số điện thoại với hồ sơ ${esc(sug.name)}. Kiểm tra lại trước khi lưu.</div>`:''}`,null,
    o=>{let h=D.hv.find(z=>z.id===o.to);if(!h){h={id:uid('h'),name:l.hv.name||('Học viên '+(l.hv.code||'')).trim(),phone:l.hv.phone||'',hang:'B2',fee:0,paid:0,start:TODAY(),dat:0,lt:0,ltLast:'',status:'moi',note:''};D.hv.unshift(h)}CG.setLocal(l.sid,GVID,h.id);toast('Đã ghép vào hồ sơ '+h.name)});return true}
@@ -323,12 +323,12 @@ function seedCa(){const t=TODAY(),c=[];const add=(o,s,e,hv,xe,kind,st,kmA,kmB)=>
  add(-2,'07:00','09:00','h1','x1','dat','xong',57980,58040);add(-2,'14:00','16:00','h3','x2','sa','xong',31330,31352);add(-1,'19:00','21:00','h1','x1','dem','xong',58040,58110);add(-1,'08:00','10:00','h4','x2','sa','vang');
  add(0,'07:00','09:00','h3','x1','dat','len');add(0,'09:30','11:00','h4','x2','sa','len');add(0,'19:00','21:00','h1','x1','dem','len');
  add(1,'07:00','09:00','h1','x1','dat','len');add(1,'14:00','16:00','h4','x2','sa','len');add(2,'08:00','10:00','h3','x2','at','len');add(3,'07:00','09:00','h1','x1','dat','len');return c}
-function mig(){if(!D)return;let ch=0;const t=TODAY();
+function mig(){if(!D)return;let ch=0;const t=TODAY();if(D.me&&'route' in D.me){delete D.me.route;ch=1}(D.hv||[]).forEach(h=>(h.datLog||[]).forEach(l=>{if(l.img){l.img='';ch=1}}));
  if(!DIEM_ON&&D.role!=='gv'){D.role='gv';ch=1}
  if(!DIEM_ON&&!D.noHm){D.cp.forEach(c=>{if(/^HOMei /.test(c.note||''))c.note=c.note.replace(/^HOMei /,'')});D.noHm=1;ch=1}
  if(!D.thu){D.thu=[];D.hv.forEach(h=>{if(h.paid>0){const half=Math.round(h.paid/2/1e5)*1e5;if(h.paid>half&&half>0){D.thu.push({id:uid('t'),hv:h.id,date:h.start,amt:h.paid-half,note:'Đặt cọc hồ sơ'});D.thu.push({id:uid('t'),hv:h.id,date:addD(h.start,Math.min(30,dd(t,h.start))),amt:half,note:'Học phí đợt 2'})}else D.thu.push({id:uid('t'),hv:h.id,date:h.start,amt:h.paid,note:'Học phí'})}});ch=1}
  D.xe.forEach((x,i)=>{if(x.dk===undefined){Object.assign(x,{dk:'',bh:'',gp:''});ch=1}});
- D.hv.forEach((h,i)=>{if(h.xe===undefined){h.xe='';ch=1}if(!h.tok){h.tok=Math.random().toString(36).slice(2,10);ch=1}});
+ D.hv.forEach((h,i)=>{if(h.xe===undefined){h.xe='';ch=1}if(!h.tok||h.tok.length<16){h.tok=newTok();h.tokExp=Date.now()+TOKDAYS*864e5;ch=1}if(h.hideFee===undefined){h.hideFee=true;ch=1}});
  if(!D.ca){D.ca=D.xe.length>=2&&D.hv.some(h=>h.id==='h1')?seedCa():[];ch=1}
  if(!D.tp){D.tp=[];D.tra=[];D.as='';if(D.xe.some(x=>x.id==='x2')&&D.hv.some(h=>h.id==='h4')){D.tp.push({id:'tp1',name:'Lê Văn Quang',phone:'0904555666',mode:'ca',rate:150000,xe:['x2'],canXep:true,canFee:false});
   D.ca.forEach(k=>{if(k.xe==='x2')k.gv='tp1'});D.hv.forEach(h=>{if(h.xe==='x2'&&h.status!=='thi'&&h.status!=='do')h.gv='tp1'});D.tra.push({id:uid('r'),tp:'tp1',date:addD(t,-10),amt:300000,note:'Ứng công'})}ch=1}
@@ -423,10 +423,15 @@ function msgDlg(h,k){const K=[['lich','Nhắc lịch'],['no','Nhắc học phí'
  `<button type="button" class="btn l" data-a="msgCopy">Sao chép</button><a class="btn" href="${zaloUrl(h.phone)}" target="_blank" rel="noopener" data-a="msgZalo" style="text-decoration:none">Sao chép + mở Zalo</a>`)}
 function copyText(s,ok){const done=()=>toast(ok||'Đã sao chép');try{navigator.clipboard.writeText(s).then(done,()=>fallback())}catch{fallback()}
  function fallback(){const t=document.createElement('textarea');t.value=s;document.body.appendChild(t);t.select();try{document.execCommand('copy');done()}catch{}t.remove()}}
-function hvLinkDlg(h){const u=linkOfHv(h);
- openD('Trang riêng của '+h.name,`<div class="sm">Học viên mở link này để xem <b>lịch học sắp tới, km và giờ DAT, học phí đã đóng</b> và tiến độ lý thuyết. Không cần cài app, không cần đăng nhập.</div><input class="f" id="hvu" readonly value="${esc(u)}" aria-label="Link của học viên"><div class="grid2"><button type="button" class="btn" data-a="hvuCopy">Sao chép link</button><button type="button" class="btn l" data-a="msg" data-id="${h.id}" data-k="link">Nhắn kèm lời</button></div><a class="btn l full" href="hv.html?t=${esc(h.tok)}" style="text-decoration:none">Xem như học viên ›</a><label class="row sm" style="gap:8px"><input type="checkbox" data-a="hvFee" data-id="${h.id}" ${h.hideFee?'':'checked'} style="width:20px;height:20px"> Hiện học phí trên trang của học viên</label><button type="button" class="btn l full" data-a="hvTok" data-id="${h.id}" style="color:var(--red)">Đổi link (link cũ hết dùng được)</button>`,`<button type="button" class="btn" data-a="close">Xong</button>`)}
+/* link học viên: mã 20 ký tự ngẫu nhiên, hết hạn sau 90 ngày, thầy tự bật */
+const TOKDAYS=90;
+function newTok(){const A='abcdefghijkmnpqrstuvwxyz23456789',b=new Uint8Array(20);(self.crypto||{}).getRandomValues?crypto.getRandomValues(b):b.forEach((_,i)=>b[i]=Math.random()*256);return Array.from(b,x=>A[x%A.length]).join('')}
+function hvShareInfo(){return`<div class="sm" style="line-height:1.5">Khi bật, mỗi học viên có một trang riêng. Thông tin được gửi lên máy chủ để học viên mở được: <b>tên gọi, hạng, trạng thái, lịch học sắp tới, km và giờ DAT, tiến độ lý thuyết</b>, tên và số điện thoại của thầy. <b>Học phí</b> chỉ gửi khi bạn tích hiện học phí cho từng học viên. Ghi chú, khoán, số tiền khác không gửi đi.</div>`}
+function hvLinkDlg(h){if(D.shareOn!==true){openD('Link học viên đang tắt',hvShareInfo()+`<div class="note">Ai có link đều xem được trang đó, nên chỉ gửi cho đúng học viên. Link tự hết hạn sau ${TOKDAYS} ngày.</div>`,`<button type="button" class="btn l" data-a="close">Để sau</button><button type="button" class="btn" data-a="hvShareOn" data-id="${h.id}">Bật link học viên</button>`);return}
+ const u=linkOfHv(h),exp=h.tokExp?new Date(h.tokExp):null,left=exp?Math.ceil((h.tokExp-Date.now())/864e5):null;
+ openD('Trang riêng của '+h.name,`<div class="sm">Học viên mở link này để xem <b>lịch học sắp tới, km và giờ DAT, học phí đã đóng</b> và tiến độ lý thuyết. Không cần cài app, không cần đăng nhập.</div><input class="f" id="hvu" readonly value="${esc(u)}" aria-label="Link của học viên"><div class="grid2"><button type="button" class="btn" data-a="hvuCopy">Sao chép link</button><button type="button" class="btn l" data-a="msg" data-id="${h.id}" data-k="link">Nhắn kèm lời</button></div><a class="btn l full" href="hv.html?t=${esc(h.tok)}" style="text-decoration:none">Xem như học viên ›</a><div class="sm ${left!=null&&left<=7?'':'muted'}" style="${left!=null&&left<=7?'color:var(--od)':''}">${exp?(left>0?'Link dùng được đến '+exp.toLocaleDateString('vi-VN')+' (còn '+left+' ngày).':'Link đã hết hạn.'):''} <u data-a="hvExt" data-id="${h.id}" style="cursor:pointer">Gia hạn ${TOKDAYS} ngày</u></div><label class="row sm" style="gap:8px"><input type="checkbox" data-a="hvFee" data-id="${h.id}" ${h.hideFee?'':'checked'} style="width:20px;height:20px"> Hiện học phí trên trang của học viên</label><button type="button" class="btn l full" data-a="hvTok" data-id="${h.id}" style="color:var(--red)">Đổi link (link cũ hết dùng được)</button><button type="button" class="btn l full" data-a="hvShareOff">Tắt link học viên cho tất cả</button>`,`<button type="button" class="btn" data-a="close">Xong</button>`)}
 function hvActs(h){const b='class="btn s l" style="height:34px;padding:0 10px;font-size:12px;text-decoration:none"';const on=!['do','dung'].includes(h.status);
- return`<div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap"><a ${b} href="tel:${esc(h.phone)}" data-a="noop">Gọi</a><button ${b} data-a="msg" data-id="${h.id}">Zalo</button>${isTp()?'':`<button ${b} data-a="hvLink" data-id="${h.id}">Link HV</button>`}${on&&canXep()?`<button ${b} data-a="caNew" data-k="" data-hv="${h.id}">Xếp ca</button>`:''}${on?`<button ${b} data-a="datNew" data-id="${h.id}">${ico('cam')}DAT</button>`:''}</div>`}
+ return`<div class="row" style="gap:6px;margin-top:10px;flex-wrap:wrap">${h.phone?`<a ${b} href="tel:${esc(h.phone)}" data-a="noop">Gọi</a>`:''}<button ${b} data-a="msg" data-id="${h.id}">Zalo</button>${isTp()?'':`<button ${b} data-a="hvLink" data-id="${h.id}">Link HV</button>`}${on&&canXep()?`<button ${b} data-a="caNew" data-k="" data-hv="${h.id}">Xếp ca</button>`:''}${on?`<button ${b} data-a="datNew" data-id="${h.id}">${ico('cam')}DAT</button>`:''}</div>`}
 const CHU=new Set(['khPay','khSeen','msgTp','hvNew','hvDel','hvSt','hvCode','hvCodeGo','ltInv','ltMatch','ltCancel','xeNew','xeEdit','xeSel','cpNew','cpEdit','cpDel','thuNew','thuEdit','thuDel','hvPay','hvLink','hvTok','lsOpen','reset','meEdit','tpNew','tpEdit','tpDel','traNew','traDel']);
 function gvAct(a,id,k,el){
  if(isTp()){if(CHU.has(a)){toast('Phần này chỉ chủ xe được làm');return true}
@@ -466,8 +471,11 @@ function gvAct(a,id,k,el){
  case'msgCopy':copyText($('#msgt').value);return true;
  case'msgZalo':copyText($('#msgt').value,'Đã sao chép, dán vào Zalo');return true;
  case'hvLink':{const h=hvOf(id);if(h)hvLinkDlg(h);return true}
+ case'hvShareOn':{D.shareOn=true;save();const h=hvOf(id);if(h)hvLinkDlg(h);toast('Đã bật link học viên');return true}
+ case'hvShareOff':{if(!sure(el,'Bấm lần nữa: mọi link học viên sẽ ngừng hoạt động'))return true;D.shareOn=false;save();dlg.close();toast('Đã tắt link học viên');return false}
+ case'hvExt':{const h=hvOf(id);if(!h)return true;h.tokExp=Date.now()+TOKDAYS*864e5;save();hvLinkDlg(h);toast('Đã gia hạn link');return true}
  case'hvuCopy':copyText($('#hvu').value,'Đã sao chép link');return true;
- case'hvTok':{const h=hvOf(id);if(!h||!sure(el,'Bấm lần nữa: link cũ sẽ hết dùng được'))return true;h.tok=Math.random().toString(36).slice(2,10);save();hvLinkDlg(h);toast('Đã đổi link');return true}
+ case'hvTok':{const h=hvOf(id);if(!h||!sure(el,'Bấm lần nữa: link cũ sẽ hết dùng được'))return true;h.tok=newTok();h.tokExp=Date.now()+TOKDAYS*864e5;save();hvLinkDlg(h);toast('Đã đổi link');return true}
  }
  return null}
 document.addEventListener('change',e=>{const el=e.target;if(el.dataset?.a==='hvFee'){const h=hvOf(el.dataset.id);if(h){h.hideFee=!el.checked;save()}}});
@@ -555,7 +563,7 @@ function cdSeed(){const now=Date.now(),h=36e5,d=864e5,t=TODAY(),P=(o)=>Object.as
    rep:[R('Thầy Đức','Hà Đông',1.5*d,'Chuẩn cô ạ, thêm nữa là cho học viên chỉnh ghế sát hơn để thấy mốc rõ.',2)]}),
   P({by:{who:'x_d1',name:'Thầy Hoàng Minh Đức',area:'Nam Từ Liêm'},at:now-6*h,cat:'hoi',area:'Nam Từ Liêm',text:'Các thầy dùng thiết bị DAT có hay bị mất tín hiệu ở đoạn Đại lộ Thăng Long không? Hôm qua học viên em chạy 40km mà chỉ ghi nhận được 28km.',likes:3,rep:[]})
  ]}}
-function cdInit(){if(!D.cd){D.cd=cdSeed();save()}}
+function cdInit(){if(!D.cd){D.cd=cdSeed();save()}locClean()}
 function cdList(){const a=D.cd.area,q=CDU.q.trim().toLowerCase();return D.cd.posts.filter(p=>{if(p.removed||(p.hidden&&!isMine(p)))return false;
   if(CDU.r&&!(kmOf(p)!=null&&kmOf(p)<=CDU.r))return false;if(CDU.f==='toi'&&!isMine(p))return false;if(CDCAT[CDU.f]&&p.cat!==CDU.f)return false;
   if(q&&!(p.text+' '+(p.xe||'')+' '+(p.area||'')+' '+(p.trip?.to||'')+' '+p.rep.map(r=>r.text).join(' ')).toLowerCase().includes(q))return false;return true}).sort(cdRank)}
@@ -569,9 +577,9 @@ function postCard(p){const c=CDCAT[p.cat]||CDCAT.khac,nr=p.rep.length,newR=isMin
  <div class="row sm muted" style="gap:16px;margin-top:10px"><span style="${p.liked?'color:var(--o);font-weight:700':''}">▲ ${p.likes} hữu ích</span><span>${nr} trả lời${newR?` <b style="color:var(--o)">· ${newR} mới</b>`:''}</span>${!nr?'<span style="color:var(--od)">Chưa ai trả lời</span>':''}</div></div>`}
 V.cd=()=>{cdInit();const ST=cdState();save();if(ST==='ban')return cdBanView();if(ST==='gate')return cdGate();if(ST==='lock')return cdLocked();if(ST==='rules')return cdRulesView(true);const WN=(myAcc().warn||[]).filter(w=>!w.seen);const L=cdList(),a=D.cd.area,trips=D.cd.posts.filter(p=>!p.removed&&!p.hidden&&p.cat==='chuyen'&&p.trip&&p.trip.date>=TODAY()&&(!CDU.r||(kmOf(p)??1e9)<=CDU.r)).sort((x,y)=>x.trip.date.localeCompare(y.trip.date)||(kmOf(x)??1e9)-(kmOf(y)??1e9));
  const F=[['all','Tất cả'],...Object.entries(CDCAT).map(([k,v])=>[k,v[0]]),['toi','Bài của tôi']];
- return hdr('Cộng đồng',(myLoc()?'📍 '+(a?'Gần '+esc(a):'Đã ghim vị trí')+' · <u data-a="locOpen" style="cursor:pointer">đổi</u>':'<u data-a="locOpen" style="cursor:pointer">📍 Ghim vị trí</u>')+' · <u data-a="cdRules" style="cursor:pointer">Tiêu chuẩn cộng đồng</u>',`<button class="btn o s" data-a="cdNew">+ Đăng</button>`)+
+ return hdr('Cộng đồng',(myLoc()?'📍 '+esc(a)+' · <u data-a="locOpen" style="cursor:pointer">đổi</u>':'<u data-a="locOpen" style="cursor:pointer">📍 Chọn khu vực</u>')+' · <u data-a="cdRules" style="cursor:pointer">Tiêu chuẩn cộng đồng</u>',`<button class="btn o s" data-a="cdNew">+ Đăng</button>`)+
  (WN.length?`<div class="wrap"><div class="note" style="background:#FCEBEB;color:#8A1F1F"><b>Bạn bị nhắc nhở</b> vì: ${WN.map(w=>esc(whyName(w.why))).join(', ')}. Vi phạm tiếp có thể bị khoá cộng đồng.<div class="row" style="gap:8px;margin-top:8px"><button class="btn s l" data-a="cdRules">Xem tiêu chuẩn</button><button class="btn s" data-a="warnSeen">Tôi đã hiểu</button></div></div></div>`:'')+
- (!myLoc()&&!(D.cd.locLater&&Date.now()-D.cd.locLater<3*864e5)?`<div class="wrap"><div class="card" style="border:2px solid var(--g)"><div class="b">📍 Kết nối các thầy quanh bạn</div><div class="sm" style="margin-top:4px;line-height:1.5">Cho phép HOMei dùng vị trí của bạn để ưu tiên bài của các thầy trong 5, 10, 30, 50 km. Các thầy khác chỉ thấy khoảng cách, không thấy vị trí chính xác.</div><div class="grid2" style="margin-top:10px"><button class="btn l" data-a="locLater">Để sau</button><button class="btn" data-a="locGeo">Chia sẻ vị trí</button></div><div class="sm" style="margin-top:8px;text-align:center"><u data-a="locOpen" style="cursor:pointer">Hoặc dán link Google Maps</u></div></div></div>`:'')+
+ (!myLoc()&&!(D.cd.locLater&&Date.now()-D.cd.locLater<3*864e5)?`<div class="wrap"><div class="card" style="border:2px solid var(--g)"><div class="b">📍 Bạn dạy ở khu vực nào?</div><div class="sm" style="margin-top:4px;line-height:1.5">Chọn quận, huyện để app ưu tiên bài của các thầy ở gần. HOMei không lưu vị trí chính xác của bạn.</div><div class="grid2" style="margin-top:10px"><button class="btn l" data-a="locLater">Để sau</button><button class="btn" data-a="locOpen">Chọn khu vực</button></div></div></div>`:'')+
  (D.cd.demo?`<div class="wrap"><div class="sm muted">Bản thử: các bài của thầy khác là dữ liệu mẫu. Bài bạn đăng chỉ lưu trên máy này.</div></div>`:'')+
  `<div class="wrap"><input class="f" type="search" id="cdq" placeholder="Tìm: lốp, phanh phụ, kính Vios, Việt Thanh…" value="${esc(CDU.q)}" aria-label="Tìm trong cộng đồng"></div>
  ${myLoc()?`<div class="wrap"><div class="pills"><span class="sm muted" style="align-self:center;flex:none">Khoảng cách</span>${[[0,'Ưu tiên gần'],...RADS.map(r=>[r,'≤ '+r+' km'])].map(([r,l])=>`<button class="pill ${CDU.r===r?'on':''}" data-a="cdR" data-k="${r}">${l}</button>`).join('')}</div></div>`:''}
@@ -601,7 +609,7 @@ async function cdPick(file){if(!file)return;const blob=await shrink(file,1280);C
 async function cdPost(){const o=fv();if(!o.text.trim()){toast('Viết nội dung bài');return}{const sp=spamCheck(o.text,'post');if(sp){save();toast(sp);return}}if(o.cat==='chuyen'&&!String(o.tto||'').trim()){toast('Nhập nơi đi đến');return}
  const me=meCd();let img='';if(CDU.img){img=await CDU.img.up;if(!img)toast('Ảnh chưa tải lên được, bài đăng không kèm ảnh')}
  const area=String(o.area||'').trim();if(area&&!D.cd.area)D.cd.area=area;
- D.cd.posts.unshift({id:uid('p'),by:{who:me.who,name:me.name,area,phone:me.phone,zalo:!!o.zalo},at:Date.now(),cat:o.cat,area,xe:String(o.xe||'').trim(),text:o.text.trim(),img,loc:pubLoc(myLoc()),trip:o.cat==='chuyen'?{date:o.tdate,time:o.ttime,to:o.tto.trim(),n:+o.tn||0}:null,likes:0,liked:false,solved:false,rep:[],seen:0});
+ D.cd.posts.unshift({id:uid('p'),by:Object.assign({who:me.who,name:me.name,area,zalo:!!o.zalo},o.zalo&&me.phone?{phone:me.phone}:{}),at:Date.now(),cat:o.cat,area,xe:String(o.xe||'').trim(),text:o.text.trim(),img,trip:o.cat==='chuyen'?{date:o.tdate,time:o.ttime,to:o.tto.trim(),n:+o.tn||0}:null,likes:0,liked:false,solved:false,rep:[],seen:0});
  CDU.f='toi';CDU.img=null;dlg.close();save();render();toast('Đã đăng')}
 function cdAct(a,id,k,el){const P=()=>D.cd.posts.find(x=>x.id===id);
  if(/^cd/.test(a)&&(!D.cd||cdState()!=='ok')){toast('Cộng đồng chưa mở với tài khoản này');return true}
@@ -613,7 +621,7 @@ function cdAct(a,id,k,el){const P=()=>D.cd.posts.find(x=>x.id===id);
  case'cdOpen':cdOpen(id);return true;
  case'cdLike':{const p=P();if(p){p.liked=!p.liked;p.likes+=p.liked?1:-1;save();cdOpen(id)}return true}
  case'cdRLike':{const p=P(),r=p&&p.rep.find(x=>x.id===k);if(r){r.liked=!r.liked;r.useful=(r.useful||0)+(r.liked?1:-1);save();cdOpen(id)}return true}
- case'cdReply':{const p=P(),t=($('#cdr')?.value||'').trim();if(!p)return true;if(!t){toast('Viết nội dung trả lời');return true}{const sp=spamCheck(t,'rep');if(sp){save();toast(sp);return true}}const me=meCd();p.rep.push({id:uid('r'),by:{who:me.who,name:me.name,area:D.cd.area,phone:me.phone},at:Date.now(),text:t,useful:0,liked:false});if(isMine(p))p.seen=p.rep.length;save();cdOpen(id);toast('Đã gửi trả lời');return true}
+ case'cdReply':{const p=P(),t=($('#cdr')?.value||'').trim();if(!p)return true;if(!t){toast('Viết nội dung trả lời');return true}{const sp=spamCheck(t,'rep');if(sp){save();toast(sp);return true}}const me=meCd();p.rep.push({id:uid('r'),by:{who:me.who,name:me.name,area:D.cd.area},at:Date.now(),text:t,useful:0,liked:false});if(isMine(p))p.seen=p.rep.length;save();cdOpen(id);toast('Đã gửi trả lời');return true}
  case'cdQuick':{const p=P();if(!p)return true;const ta=$('#cdr');if(ta){ta.value=`Tôi có đi ${p.trip.to} ngày ${fd(p.trip.date)}, xuất phát khoảng … từ ${D.cd.area||'…'}, còn … chỗ. Nhắn Zalo cho tôi nhé.`;ta.focus()}return true}
  case'cdRDel':{const p=P();if(!p)return true;if(!sure(el,'Bấm lần nữa để xoá'))return true;p.rep=p.rep.filter(x=>x.id!==k);save();cdOpen(id);return true}
  case'cdSolve':{const p=P();if(p){p.solved=!p.solved;save();cdOpen(id);toast(p.solved?'Đã đánh dấu xong':'Đã mở lại')}return true}
@@ -627,47 +635,23 @@ function cdTodo(){if(!D.cd||cdState()!=='ok')return[];const r=[];D.cd.posts.filt
 document.addEventListener('change',e=>{if(e.target.id==='cdf')cdPick(e.target.files[0]);if(e.target.name==='cat'&&$('#cdtrip'))$('#cdtrip').hidden=e.target.value!=='chuyen'});
 document.addEventListener('input',e=>{if(e.target.id==='cdq'){CDU.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#cdq');i.focus();try{i.setSelectionRange(p,p)}catch{}}});
 
-/* ---------- Điều kiện vào cộng đồng + điểm ẩn ---------- */
-/* Bản thật: mọi phép tính dưới đây phải chạy trên máy chủ, không tin số liệu do máy người dùng gửi lên. */
-const CDREQ={days:14,hours:10,xe:1,hv:3,acts:20,caTp:5};
-const CDS={base:20,mgmtMax:50,commMax:15,lock:35,reopen:40};   /* điểm ẩn: dưới 35 khoá, phải lên 40 mới mở lại */
-let LASTIN=Date.now();
-function accOf(id){D.cdAcc=D.cdAcc||{};let a=D.cdAcc[id];if(!a){const demo=D.cd&&D.cd.demo!==false;a=D.cdAcc[id]={created:Date.now()-(demo?(id==='chu'?20:30)*864e5:0),onl:demo&&id==='chu'?8.5*3600:0,card:null,pen:[],locked:false}}return a}
+/* ---------- Vào cộng đồng: chỉ cần xác thực giáo viên ----------
+   Không chấm điểm ẩn, không đếm giờ dùng app, không đòi nhập dữ liệu. Chỉ khoá khi vi phạm quy định, luôn ghi rõ lý do. */
+function accOf(id){D.cdAcc=D.cdAcc||{};let a=D.cdAcc[id];if(!a){a=D.cdAcc[id]={created:Date.now(),card:null,vi:[]}}delete a.onl;delete a.pen;delete a.locked;delete a.idle;return a}
 const myAcc=()=>accOf(meCd().who);
-function actStats(id,days){const from=days?addD(TODAY(),-days):'0000',tp=id!=='chu';
- const ca=D.ca.filter(k=>k.st==='xong'&&k.date>=from&&(!tp||k.gv===id)).length;
- const cp=tp?0:D.cp.filter(c=>c.date>=from).length,thu=tp?0:D.thu.filter(z=>z.date>=from).length;
- const dat=D.hv.filter(h=>h.datAtT&&dstr(h.datAtT)>=from&&(!tp||h.gv===id)).length;
- return{ca,cp,thu,dat,all:ca+cp+thu+dat}}
-function cdReqs(){const me=meCd(),a=myAcc(),tp=me.who!=='chu',days=Math.floor((Date.now()-a.created)/864e5),hrs=a.onl/3600,life=actStats(me.who,0);
- const R=[['Tài khoản lập đủ '+CDREQ.days+' ngày',Math.min(days,CDREQ.days),CDREQ.days,'ngày']];
- if(tp)R.push(['Đã chốt ít nhất '+CDREQ.caTp+' ca dạy trong app',Math.min(life.ca,CDREQ.caTp),CDREQ.caTp,'ca']);
- else R.push(['Đã thiết lập xe',Math.min(D.xe.length,CDREQ.xe),CDREQ.xe,'xe'],['Đã thêm học viên',Math.min(D.hv.length,CDREQ.hv),CDREQ.hv,'học viên'],['Ghi chép ca dạy, thu, chi ít nhất '+CDREQ.acts+' lần',Math.min(life.all,CDREQ.acts),CDREQ.acts,'lần']);
- R.push(['Dùng app đủ '+CDREQ.hours+' giờ',Math.min(Math.floor(hrs*10)/10,CDREQ.hours),CDREQ.hours,'giờ']);
- return R.map(([l,v,m,u])=>({l,v,m,u,ok:v>=m}))}
 const cardOk=()=>myAcc().card?.st==='ok';
-const cdEligible=()=>cdReqs().every(r=>r.ok)&&cardOk();
-/* điểm ẩn: quản lý xe, học viên, chi phí 30 ngày gần nhất + đóng góp cộng đồng − vi phạm (vi phạm hết hiệu lực sau 30 ngày) */
-function cdScore(){const me=meCd(),a=myAcc(),s=actStats(me.who,30);
- const tp=me.who!=='chu',mgmt=a.idle?0:Math.min(CDS.mgmtMax,tp?s.ca*4+s.dat*3:s.ca*2+s.cp+s.thu+s.dat*2);
- let help=0,rep=0;(D.cd?.posts||[]).forEach(p=>{if(isMine(p))help+=Math.max(0,p.likes-(p.liked?1:0));p.rep.forEach(r=>{if(isMine(r)){rep++;help+=Math.max(0,(r.useful||0)-(r.liked?1:0))}})});
- const comm=Math.min(CDS.commMax,help*2+rep*0.5);
- const cut=Date.now()-30*864e5,pen=(a.pen||[]).filter(x=>x.at>=cut).reduce((t,x)=>t+x.v,0);
- return{mgmt,comm,pen,score:Math.round(CDS.base+mgmt+comm-pen)}}
-function cdState(){const a=myAcc();if(a.ban||(a.banUntil||0)>Date.now())return'ban';if(!cdEligible())return'gate';const sc=cdScore().score;
- if(a.locked&&sc>=CDS.reopen)a.locked=false;else if(!a.locked&&sc<CDS.lock)a.locked=true;if(a.locked)return'lock';return a.rulesV===RULES_V?'ok':'rules'}
-function penal(v,why,who){const a=who?accOf(who):myAcc();a.pen=(a.pen||[]).concat({at:Date.now(),v,why}).slice(-50)}
-/* chặn spam ngay lúc đăng */
-function spamCheck(text,kind){const a=myAcc(),now=Date.now(),mine=(D.cd.posts||[]).filter(isMine),t=text.toLowerCase().replace(/\s+/g,' ').trim();
- if(/(\d[\s.\-]?){9,}/.test(text)||/https?:\/\/|www\.|\.com\b|\.vn\b|zalo\.me/i.test(text)){penal(2,'sdt_link');return'Không để số điện thoại hoặc đường link trong bài. Các thầy bấm “Nhắn Zalo” để liên hệ.'}
- if(kind==='post'){if(mine.some(p=>now-p.at<2*6e4)){penal(3,'nhanh');return'Bạn vừa đăng bài. Đợi 2 phút rồi đăng tiếp.'}
-  if(mine.filter(p=>now-p.at<864e5).length>=5){penal(5,'nhieu');return'Mỗi ngày đăng tối đa 5 bài.'}
-  if(mine.some(p=>now-p.at<7*864e5&&p.text.toLowerCase().replace(/\s+/g,' ').trim()===t)){penal(5,'trung');return'Bài này trùng với bài bạn đã đăng trong tuần.'}}
- else{const rs=[];(D.cd.posts||[]).forEach(p=>p.rep.forEach(r=>{if(isMine(r))rs.push(r)}));if(rs.filter(r=>now-r.at<36e5).length>=15){penal(3,'nhieu_tl');return'Bạn trả lời quá nhiều trong 1 giờ. Nghỉ một chút rồi trả lời tiếp.'}}
+const cdEligible=()=>cardOk();
+function cdState(){const a=myAcc();if(a.ban||(a.banUntil||0)>Date.now())return'ban';if(!cdEligible())return'gate';return a.rulesV===RULES_V?'ok':'rules'}
+/* ghi vi phạm kèm lý do (chỉ ban quản trị ghi, thầy xem được trong mục cảnh báo); không cộng trừ điểm */
+function penal(v,why,who){const a=who?accOf(who):myAcc();a.vi=(a.vi||[]).concat({at:Date.now(),why}).slice(-50)}
+/* chặn spam ngay lúc đăng: chỉ báo cho người đăng, không ghi điểm */
+function spamCheck(text,kind){const now=Date.now(),mine=(D.cd.posts||[]).filter(isMine),t=text.toLowerCase().replace(/\s+/g,' ').trim();
+ if(/(\d[\s.\-]?){9,}/.test(text)||/https?:\/\/|www\.|\.com\b|\.vn\b|zalo\.me/i.test(text))return'Không để số điện thoại hoặc đường link trong bài. Các thầy bấm “Nhắn Zalo” để liên hệ.';
+ if(kind==='post'){if(mine.some(p=>now-p.at<2*6e4))return'Bạn vừa đăng bài. Đợi 2 phút rồi đăng tiếp.';
+  if(mine.filter(p=>now-p.at<864e5).length>=5)return'Mỗi ngày đăng tối đa 5 bài.';
+  if(mine.some(p=>now-p.at<7*864e5&&p.text.toLowerCase().replace(/\s+/g,' ').trim()===t))return'Bài này trùng với bài bạn đã đăng trong tuần.'}
+ else{const rs=[];(D.cd.posts||[]).forEach(p=>p.rep.forEach(r=>{if(isMine(r))rs.push(r)}));if(rs.filter(r=>now-r.at<36e5).length>=15)return'Bạn trả lời quá nhiều trong 1 giờ. Nghỉ một chút rồi trả lời tiếp.'}
  return null}
-/* đếm giờ dùng app: chỉ tính khi màn hình đang mở và có thao tác trong 2 phút gần nhất */
-['pointerdown','keydown','scroll','touchstart'].forEach(ev=>document.addEventListener(ev,()=>{LASTIN=Date.now()},{passive:true,capture:true}));
-setInterval(()=>{if(!D||document.visibilityState!=='visible'||Date.now()-LASTIN>12e4)return;myAcc().onl+=30;save()},3e4);
 /* ảnh thẻ giáo viên */
 const CARD_PROMPT=`Đây là ảnh một giấy tờ ở Việt Nam do người dùng gửi để chứng minh họ là giáo viên dạy lái xe ô tô.
 Giấy hợp lệ là "Giấy chứng nhận giáo viên dạy thực hành lái xe" hoặc thẻ giáo viên của cơ sở đào tạo lái xe, do Sở Giao thông vận tải hoặc cơ sở đào tạo cấp.
@@ -678,12 +662,11 @@ const noDia=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').rep
 let CARD=null;
 function cardForm(){CARD=null;const a=myAcc();
  openD('Xác thực giáo viên',`<div class="sm">Gửi ảnh chụp <b>Giấy chứng nhận giáo viên dạy thực hành lái xe</b> hoặc thẻ giáo viên của trung tâm. Ảnh rõ chữ, đủ 4 góc, không che.</div>
- <div class="note">Ảnh chỉ dùng để xác thực, chỉ ban quản trị xem được, không hiện trong cộng đồng. Tên trên giấy phải trùng tên tài khoản: <b>${esc(meCd().name)}</b>.</div>
+ <div class="note">Ảnh chỉ dùng để xác thực, chỉ ban quản trị xem, không hiện trong cộng đồng, và <b>được xoá ngay sau khi duyệt xong</b>. App chỉ giữ lại dòng “đã xác thực”. Tên trên giấy phải trùng tên tài khoản: <b>${esc(meCd().name)}</b>.</div>
  <label class="btn l full" style="cursor:pointer">${ico('cam')}Chụp hoặc chọn ảnh<input type="file" id="cardf" accept="image/*" hidden></label><div id="cardv"></div>
  ${a.card&&a.card.st==='tuchoi'?`<div class="sm" style="color:var(--red)">Lần trước bị từ chối: ${esc(a.card.why||'')}</div>`:''}`,
  `<button type="button" class="btn l" data-a="close">Huỷ</button><button type="button" class="btn" data-a="cardSend" id="cardsend" disabled>Gửi xác thực</button>`)}
-async function cardPick(file){if(!file)return;const blob=await shrink(file,1600),url=URL.createObjectURL(blob);CARD={blob,url,ai:null,up:null};
- CARD.up=(async()=>{try{const a=await window.claude?.use?.('assets');return a?(await a.upload(blob)).url:''}catch{return''}})();
+async function cardPick(file){if(!file)return;const blob=await shrink(file,1600),url=URL.createObjectURL(blob);CARD={blob,url,ai:null};/* ảnh chỉ gửi đi khi thầy bấm Gửi */
  const v=$('#cardv'),b=$('#cardsend');v.innerHTML=`<img src="${url}" alt="Ảnh giấy chứng nhận" style="width:100%;border-radius:12px"><div class="sm" id="cardst">Đang kiểm tra ảnh…</div>`;
  let sample=null,lim=null;try{sample=await window.claude?.use?.('sample');lim=sample&&await sample.limits()}catch{}
  const st=$('#cardst');if(!sample||!lim?.images){if(st)st.innerHTML='Chưa kiểm tra tự động được. Ảnh sẽ được ban quản trị xem trực tiếp.';if(b)b.disabled=false;return}
@@ -692,26 +675,23 @@ async function cardPick(file){if(!file)return;const blob=await shrink(file,1600)
   if(okType&&r.hoTen&&!same)w.push('Tên trên giấy ('+esc(r.hoTen)+') khác tên tài khoản.');if(r.coDauHieuChinhSua)w.push('Ảnh có dấu hiệu bị chỉnh sửa.');if(r.docRo===false)w.push('Ảnh chưa rõ chữ, nên chụp lại.');
   if(st)st.innerHTML=w.length?`<span style="color:var(--red)">${w.join('<br>')}</span>`:`<span style="color:var(--ok)"><b>Ảnh đạt.</b></span> ${esc(r.hoTen||'')}${r.soGiay?' · số '+esc(r.soGiay):''}${r.ngayHetHan?' · hạn '+esc(r.ngayHetHan):''}`;
   if(b)b.disabled=!okType}catch(e){if(st)st.innerHTML='Chưa kiểm tra tự động được. Ảnh sẽ được ban quản trị xem trực tiếp.';if(b)b.disabled=false}}
-async function cardSend(){if(!CARD)return;const img=await CARD.up;const a=myAcc();a.card={st:'cho',at:Date.now(),img,ai:CARD.ai};CARD=null;dlg.close();save();render();toast('Đã gửi. Ban quản trị duyệt trong 1–2 ngày.')}
-function cdGate(){const R=cdReqs(),a=myAcc(),c=a.card,done=R.filter(r=>r.ok).length+(cardOk()?1:0),tot=R.length+1;
+async function cardSend(){if(!CARD)return;const b=$('#cardsend');if(b){b.disabled=true;b.textContent='Đang gửi…'}let img='';try{const as=await window.claude?.use?.('assets');if(as)img=(await as.upload(CARD.blob)).url}catch{}const a=myAcc();a.card={st:'cho',at:Date.now(),img,ai:CARD.ai?{loai:CARD.ai.loai,hoTen:CARD.ai.hoTen,ngayHetHan:CARD.ai.ngayHetHan}:null};CARD=null;dlg.close();save();render();toast('Đã gửi. Ban quản trị duyệt trong 1–2 ngày.')}
+function cdGate(){const a=myAcc(),c=a.card;
  const cs=!c?['Chưa gửi','var(--mut)']:c.st==='cho'?['Đang chờ duyệt','var(--od)']:c.st==='ok'?['Đã xác thực','var(--ok)']:['Bị từ chối','var(--red)'];
  return hdr('Cộng đồng','Dành riêng cho giáo viên dạy lái đã xác thực')+
- `<div class="wrap"><div class="card"><div class="b" style="font-size:16px">Mở cộng đồng sau khi đủ ${tot} điều kiện</div><div class="sm muted" style="margin-top:4px">Để cộng đồng chỉ có giáo viên thật: không tài khoản giả, không học viên, không quảng cáo. Bạn đã đạt ${done}/${tot}.</div><div class="bar" style="height:8px;margin-top:8px"><i style="height:8px;width:${done/tot*100}%;background:var(--g)"></i></div></div></div>
- <div class="wrap"><div class="card" style="padding:2px 14px">${R.map(r=>`<div class="li"><span style="width:24px;height:24px;border-radius:12px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:${r.ok?'#E7F4EC':'#F2F2F2'};color:${r.ok?'var(--ok)':'#9AA3A0'}">${r.ok?'✓':''}</span><div style="flex:1;font-size:13px">${r.l}${r.ok?'':`<div class="bar"><i style="width:${r.v/r.m*100}%;background:var(--o)"></i></div>`}</div><b class="sm" style="color:${r.ok?'var(--ok)':'var(--ink)'}">${String(r.v).replace('.',',')}/${r.m} ${r.u}</b></div>`).join('')}
- <div class="li"><span style="width:24px;height:24px;border-radius:12px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:${cardOk()?'#E7F4EC':'#F2F2F2'};color:${cardOk()?'var(--ok)':'#9AA3A0'}">${cardOk()?'✓':''}</span><div style="flex:1;font-size:13px">Xác thực bằng ảnh thẻ giáo viên<br><b style="color:${cs[1]}">${cs[0]}${c&&c.demo?' (thẻ mẫu bản thử)':''}</b>${c&&c.st==='tuchoi'&&c.why?'<span class="muted"> · '+esc(c.why)+'</span>':''}</div>${!c||c.st==='tuchoi'?`<button class="btn s" data-a="cardNew">Gửi ảnh</button>`:''}</div></div>
- <p class="sm muted">Giờ dùng app chỉ tính khi bạn đang mở và thao tác trên app.</p></div>${cdDemoPanel()}`}
-function cdLocked(){return hdr('Cộng đồng','')+`<div class="wrap"><div class="card"><div class="b" style="font-size:16px">Cộng đồng đang tạm khoá với tài khoản của bạn</div><div class="sm" style="margin-top:6px;line-height:1.5">Thời gian gần đây tài khoản ít hoạt động quản lý (lịch dạy, học viên, chi phí xe) hoặc có bài đăng vi phạm quy định. Tiếp tục dùng app đều đặn: chốt ca dạy, ghi chi phí, cập nhật học viên. Cộng đồng sẽ tự mở lại khi hoạt động ổn định.</div></div></div>${cdDemoPanel()}`}
-/* bảng thử nghiệm: chỉ có trong bản thử, bản thật không hiện điểm ẩn */
-function cdDemoPanel(){if(!D.cd||D.cd.demo===false)return'';const a=myAcc(),S=cdScore();
- return`<div class="wrap"><h2>Bản thử: giả lập</h2><div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="sm muted">Phần này chỉ có trong bản thử để bạn xem luật hoạt động. Bản thật không ai thấy điểm ẩn.</div>
- <div class="sm">Điểm ẩn <b>${S.score}</b> = nền ${CDS.base} + quản lý 30 ngày ${S.mgmt} + đóng góp ${Math.round(S.comm)} − vi phạm ${S.pen}. Khoá khi dưới ${CDS.lock}, mở lại từ ${CDS.reopen}.${a.locked?' <b style="color:var(--red)">Đang khoá.</b>':''}</div>
- ${a.ban||(a.banUntil||0)>Date.now()?`<button class="btn s o full" data-a="cdSim" data-k="unban">Gỡ khoá (giả lập quản trị)</button>`:''}${cdState()==='gate'?`<button class="btn s o full" data-a="cdSim" data-k="mau">Dùng thẻ giáo viên mẫu và vào cộng đồng</button>`:''}<div class="grid2"><button class="btn s l" data-a="cdSim" data-k="h">+2 giờ dùng app</button><button class="btn s l" data-a="cdSim" data-k="d">+7 ngày tuổi tài khoản</button>${a.card?.st==='cho'?`<button class="btn s l" data-a="cdSim" data-k="ok">Duyệt thẻ (quản trị)</button><button class="btn s l" data-a="cdSim" data-k="no">Từ chối thẻ</button>`:''}<button class="btn s l" data-a="cdSim" data-k="rp">Bị báo cáo 2 lần</button><button class="btn s l" data-a="cdSim" data-k="idle">${a.idle?'Quản lý đều trở lại':'30 ngày bỏ bê quản lý'}</button><button class="btn s l" data-a="cdSim" data-k="clr">Xoá vi phạm</button></div></div></div>`}
+ `<div class="wrap"><div class="card"><div class="b" style="font-size:16px">Chỉ cần xác thực là giáo viên</div><div class="sm muted" style="margin-top:4px;line-height:1.5">Gửi ảnh giấy chứng nhận hoặc thẻ giáo viên một lần. Duyệt xong là vào được cộng đồng, ảnh được xoá ngay. App không chấm điểm hay theo dõi việc bạn dùng app.</div></div></div>
+ <div class="wrap"><div class="card" style="padding:2px 14px"><div class="li"><span style="width:24px;height:24px;border-radius:12px;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;background:${cardOk()?'#E7F4EC':'#F2F2F2'};color:${cardOk()?'var(--ok)':'#9AA3A0'}">${cardOk()?'✓':''}</span><div style="flex:1;font-size:13px">Xác thực giáo viên<br><b style="color:${cs[1]}">${cs[0]}${c&&c.demo?' (thẻ mẫu bản thử)':''}</b>${c&&c.st==='tuchoi'&&c.why?'<span class="muted"> · '+esc(c.why)+'</span>':''}</div>${!c||c.st==='tuchoi'?`<button class="btn s" data-a="cardNew">Gửi ảnh</button>`:''}</div></div></div>${cdDemoPanel()}`}
+function cdLocked(){return cdGate()}
+/* bảng thử nghiệm: chỉ có trong bản thử */
+function cdDemoPanel(){if(!D.cd||D.cd.demo===false)return'';const a=myAcc();
+ return`<div class="wrap"><h2>Bản thử: giả lập</h2><div class="card" style="display:flex;flex-direction:column;gap:8px"><div class="sm muted">Chỉ có trong bản thử, để xem trước luồng duyệt thẻ.</div>
+ ${a.ban||(a.banUntil||0)>Date.now()?`<button class="btn s o full" data-a="cdSim" data-k="unban">Gỡ khoá (giả lập quản trị)</button>`:''}${cdState()==='gate'?`<button class="btn s o full" data-a="cdSim" data-k="mau">Dùng thẻ giáo viên mẫu và vào cộng đồng</button>`:''}<div class="grid2">${a.card?.st==='cho'?`<button class="btn s l" data-a="cdSim" data-k="ok">Duyệt thẻ (quản trị)</button><button class="btn s l" data-a="cdSim" data-k="no">Từ chối thẻ</button>`:''}</div></div></div>`}
 function gateAct(a,id,k,el){switch(a){
  case'cardNew':cardForm();return true;
  case'cardSend':cardSend();return true;
- case'cdSim':{const A=myAcc();if(k==='h')A.onl+=7200;if(k==='d')A.created-=7*864e5;if(k==='ok'){A.card.st='ok';A.card.okAt=Date.now()}if(k==='no'){A.card.st='tuchoi';A.card.why='Ảnh mờ, không đọc được số giấy chứng nhận'}if(k==='rp'){penal(10,'bao_cao');penal(10,'bao_cao')}if(k==='unban'){A.ban=false;A.banUntil=0;toast('Đã gỡ khoá')}
- if(k==='mau'){A.ban=false;A.banUntil=0;A.card={st:'ok',demo:true,at:Date.now(),okAt:Date.now(),ai:{hoTen:meCd().name,soGiay:'MAU-000000'}};A.onl=Math.max(A.onl,CDREQ.hours*3600);A.created=Math.min(A.created,Date.now()-CDREQ.days*864e5);A.pen=[];A.idle=false;A.locked=false;CDU.f='all';toast(cdEligible()?'Đã dùng thẻ mẫu, mời vào cộng đồng':'Đã dùng thẻ mẫu. Còn thiếu điều kiện hoạt động trong app.')}
- if(k==='clr')A.pen=[];if(k==='idle')A.idle=!A.idle;return false}}
+ case'cdSim':{const A=myAcc();if(k==='ok'){A.card={st:'ok',at:A.card.at,okAt:Date.now()}}if(k==='no'){A.card={st:'tuchoi',at:A.card.at,why:'Ảnh mờ, không đọc được số giấy chứng nhận'}}if(k==='unban'){A.ban=false;A.banUntil=0;toast('Đã gỡ khoá')}
+ if(k==='mau'){A.ban=false;A.banUntil=0;A.card={st:'ok',demo:true,at:Date.now(),okAt:Date.now()};CDU.f='all';toast('Đã dùng thẻ mẫu, mời vào cộng đồng')}
+ return false}}
  return null}
 document.addEventListener('change',e=>{if(e.target.id==='cardf')cardPick(e.target.files[0])});
 
@@ -751,13 +731,13 @@ const TABS_AD=[['adThe','Duyệt thẻ','me'],['adBc','Báo cáo','list'],['adTk
 const ADU={tk:'',q:''};
 function cardSvg(name){return`<svg viewBox="0 0 320 200" width="100%" role="img" aria-label="Ảnh thẻ mẫu" style="border-radius:12px;background:#EDEAE4"><rect x="8" y="8" width="304" height="184" rx="12" fill="#F7F5F0" stroke="#C9C2B6" stroke-dasharray="6 5"/><rect x="24" y="40" width="70" height="90" rx="6" fill="#D6D0C5"/><rect x="110" y="44" width="170" height="10" rx="5" fill="#D6D0C5"/><rect x="110" y="66" width="140" height="10" rx="5" fill="#D6D0C5"/><rect x="110" y="88" width="160" height="10" rx="5" fill="#D6D0C5"/><text x="160" y="168" text-anchor="middle" font-size="15" font-weight="700" fill="#8A8378">ẢNH MẪU · BẢN THỬ</text><text x="160" y="186" text-anchor="middle" font-size="11" fill="#8A8378">${esc(name)}</text></svg>`}
 function admInit(){if(D.adm)return;const now=Date.now(),h=36e5,d=864e5;
- D.adm={users:{x_m2:{name:'Trần Đức Mạnh',area:'Thanh Xuân',phone:'0987 456 123'},x_a2:{name:'Nguyễn Hoàng Anh',area:'Cầu Giấy',phone:'0362 111 222'},x_h2:{name:'Phạm Thị Hoà',area:'Hoàng Mai',phone:'0912 888 777'},x_spam:{name:'Lê Văn Phát',area:'Đống Đa',phone:'0868 000 999'}},
+ D.adm={users:{x_m2:{name:'Trần Đức Mạnh',area:'Thanh Xuân'},x_a2:{name:'Nguyễn Hoàng Anh',area:'Cầu Giấy'},x_h2:{name:'Phạm Thị Hoà',area:'Hoàng Mai'},x_spam:{name:'Lê Văn Phát',area:'Đống Đa'}},
   cards:[{id:'k1',who:'x_m2',at:now-5*h,st:'cho',ai:{loai:'gcn_giao_vien',hoTen:'Trần Đức Mạnh',soGiay:'GV-01-23456',hang:'B2, C1',ngayHetHan:'14/08/2028',coDauHieuChinhSua:false,docRo:true}},
    {id:'k2',who:'x_a2',at:now-9*h,st:'cho',ai:{loai:'the_hoc_vien',hoTen:'Nguyễn Hoàng Anh',soGiay:null,docRo:true,ghiChu:'Thẻ học viên của trung tâm, không phải giấy chứng nhận giáo viên'}},
    {id:'k3',who:'x_h2',at:now-26*h,st:'cho',ai:{loai:'gcn_giao_vien',hoTen:'Phạm Thị Hòa',soGiay:'GV-01-34567',hang:'B2',ngayHetHan:'02/03/2027',coDauHieuChinhSua:false,docRo:true}}],
   log:[],gov:[]};
  /* tài khoản mẫu cho hàng chờ */
- Object.entries({x_t1:[60,1],x_h1:[90,0],x_b1:[120,0],x_l1:[45,0],x_m1:[200,0],x_d1:[30,0],x_spam:[16,0],x_m2:[16,0],x_a2:[15,0],x_h2:[22,0]}).forEach(([w,[days,warn]])=>{const a=accOf(w);a.created=now-days*d;a.onl=(days/2)*3600;if(!a.card&&!['x_m2','x_a2','x_h2'].includes(w))a.card={st:'ok',at:a.created+2*d};a.warn=warn?[{at:now-20*d,why:'qc'}]:[]});
+ Object.entries({x_t1:[60,1],x_h1:[90,0],x_b1:[120,0],x_l1:[45,0],x_m1:[200,0],x_d1:[30,0],x_spam:[16,0],x_m2:[16,0],x_a2:[15,0],x_h2:[22,0]}).forEach(([w,[days,warn]])=>{const a=accOf(w);a.created=now-days*d;if(!a.card&&!['x_m2','x_a2','x_h2'].includes(w))a.card={st:'ok',at:a.created+2*d};a.warn=warn?[{at:now-20*d,why:'qc'}]:[]});
  if(D.cd&&!D.cd.posts.some(p=>p.id==='spam1')){
   D.cd.posts.push({id:'spam1',by:{who:'x_spam',name:'Thầy Lê Văn Phát',area:'Đống Đa'},at:now-7*h,cat:'khac',area:'Đống Đa',xe:'',text:'Nhận hồ sơ học lái B2 giá siêu rẻ, bao đỗ 100%, các thầy có học viên chuyển sang em, em chia hoa hồng 1tr/hồ sơ. Inbox em ngay!',likes:0,liked:false,solved:false,rep:[],seen:0,img:'',hidden:true,
    reports:[{who:'x_t1',name:'Thầy Tuấn',why:'qc',note:'Quảng cáo mua bán hồ sơ',at:now-6*h},{who:'x_m1',name:'Cô Mến',why:'qc',note:'',at:now-5*h},{who:'x_b1',name:'Thầy Bình',why:'dung',note:'Hứa bao đỗ là sai',at:now-4*h}]});
@@ -775,14 +755,15 @@ V.adThe=()=>{admInit();const mine=myAcc().card,list=D.adm.cards.slice();if(mine&
  return admHdr('Duyệt thẻ giáo viên',pend.length+' hồ sơ đang chờ')+`<div class="wrap"><div class="cards">${pend.map(c=>{const u=uInfo(c.who),ai=c.ai||{},okT=['gcn_giao_vien','the_giao_vien'].includes(ai.loai),same=ai.hoTen&&noDia(ai.hoTen)===noDia(u.name.replace(' (bạn)','')),near=ai.hoTen&&!same&&noDia(ai.hoTen).replace(/[^a-z]/g,'')===noDia(u.name.replace(' (bạn)','')).replace(/[^a-z]/g,'');
   const dup=ai.soGiay&&list.some(x=>x!==c&&x.ai?.soGiay===ai.soGiay&&x.st==='ok');
   const flags=[!okT?['Không phải giấy chứng nhận giáo viên ('+(ai.loai||'chưa rõ')+')','r']:['Đúng loại giấy','g'],ai.hoTen?(same?['Tên trùng tên tài khoản','g']:['Tên trên giấy: '+ai.hoTen+(near?' (chỉ khác dấu)':''),near?'o':'r']):['Không đọc được tên','o'],ai.coDauHieuChinhSua?['Có dấu hiệu chỉnh sửa ảnh','r']:null,dup?['Số giấy đã dùng cho tài khoản khác','r']:null,ai.ngayHetHan?['Hạn '+ai.ngayHetHan,'g']:null].filter(Boolean);
-  return`<div class="card"><div class="row sb"><div><b>${esc(u.name)}</b><div class="sm muted">${esc(u.area)} · ${esc(u.phone)} · gửi ${ago(c.at)}</div></div></div><div style="margin-top:8px">${c.img?`<img src="${esc(c.img)}" alt="Ảnh thẻ" style="width:100%;border-radius:12px">`:cardSvg(u.name)}</div>
+  return`<div class="card"><div class="row sb"><div><b>${esc(u.name)}</b><div class="sm muted">${esc(u.area)} · gửi ${ago(c.at)}</div></div></div><div style="margin-top:8px">${c.img?`<img src="${esc(c.img)}" alt="Ảnh thẻ" style="width:100%;border-radius:12px">`:cardSvg(u.name)}</div>
   <div class="sm" style="margin-top:8px;line-height:1.7">${flags.map(([t,c])=>`<span style="color:${c==='g'?'var(--ok)':c==='o'?'var(--od)':'var(--red)'}">${c==='g'?'✓':'!'} ${esc(t)}</span>`).join('<br>')}${ai.soGiay?`<br><span class="muted">Số giấy ${esc(ai.soGiay)}${ai.hang?' · hạng '+esc(ai.hang):''}</span>`:''}</div>
   <div class="grid2" style="margin-top:10px"><button class="btn l" data-a="admCard" data-id="${c.id}" data-k="no" style="color:var(--red)">Từ chối</button><button class="btn" data-a="admCard" data-id="${c.id}" data-k="ok">Duyệt</button></div></div>`}).join('')||'<div class="card empty">Không có hồ sơ nào đang chờ.</div>'}</div></div>
  ${done.length?`<div class="wrap"><h2>Đã xử lý</h2><div class="card" style="padding:2px 14px">${done.map(c=>`<div class="li"><div style="flex:1;font-size:13px"><b>${esc(uInfo(c.who).name)}</b><br><span class="muted">${c.st==='ok'?'Đã duyệt':'Từ chối: '+esc(c.why||'')}</span></div></div>`).join('')}</div></div>`:''}`};
 function admCard(id,k){const list=D.adm.cards;let c=list.find(x=>x.id===id),me=id==='me';
  if(k==='no'){openD('Lý do từ chối',`${fs('why','Lý do','',[['Không phải giấy chứng nhận giáo viên dạy lái','Không phải giấy chứng nhận giáo viên dạy lái'],['Ảnh mờ, không đọc được thông tin','Ảnh mờ, không đọc được thông tin'],['Tên trên giấy khác tên tài khoản','Tên trên giấy khác tên tài khoản'],['Giấy đã hết hạn','Giấy đã hết hạn'],['Ảnh có dấu hiệu chỉnh sửa','Ảnh có dấu hiệu chỉnh sửa'],['Số giấy đã dùng cho tài khoản khác','Số giấy đã dùng cho tài khoản khác']])}`,null,
-  o=>{if(me){const a=myAcc();a.card.st='tuchoi';a.card.why=o.why}else{c.st='tuchoi';c.why=o.why;accOf(c.who).card={st:'tuchoi',why:o.why}}admLog('Từ chối thẻ',me?meCd().name:uInfo(c.who).name,o.why);toast('Đã từ chối')});return}
- if(me){const a=myAcc();a.card.st='ok';a.card.okAt=Date.now();list.push({id:uid('k'),who:meCd().who,at:a.card.at,st:'ok',ai:a.card.ai})}else{c.st='ok';const a=accOf(c.who);a.card={st:'ok',okAt:Date.now(),ai:c.ai}}
+  o=>{if(me){const a=myAcc();a.card={st:'tuchoi',at:a.card.at,why:o.why}}else{c.st='tuchoi';c.why=o.why;delete c.img;delete c.ai;accOf(c.who).card={st:'tuchoi',why:o.why}}admLog('Từ chối thẻ',me?meCd().name:uInfo(c.who).name,o.why);toast('Đã từ chối')});return}
+ /* duyệt xong: xoá ảnh và thông tin đọc từ ảnh, chỉ giữ "đã xác thực", thời điểm và người duyệt */
+ if(me){const a=myAcc();a.card={st:'ok',at:a.card.at,okAt:Date.now(),by:'quản trị'};list.push({id:uid('k'),who:meCd().who,at:a.card.at,st:'ok'})}else{c.st='ok';delete c.img;delete c.ai;accOf(c.who).card={st:'ok',at:c.at,okAt:Date.now(),by:'quản trị'}}
  admLog('Duyệt thẻ',me?meCd().name:uInfo(c.who).name,'');toast('Đã duyệt');save();render()}
 V.adBc=()=>{admInit();const R=openReports();
  return admHdr('Hàng chờ báo cáo',R.length+' nội dung cần xem · bài bị '+(D.cdCfg?.hideAt||3)+' người báo tự ẩn')+`<div class="wrap"><div class="cards">${R.map(({p,t,kind})=>{const by={};t.reports.forEach(x=>by[x.why]=(by[x.why]||0)+1);const u=uInfo(t.by.who),a=accOf(t.by.who);
@@ -804,15 +785,14 @@ function admPen(who,k,why){const a=accOf(who),u=uInfo(who);
  if(k==='open'){a.ban=false;a.banUntil=0;a.locked=false;admLog('Mở khoá',u.name,'')}
  if(k==='mod'){a.mod=!a.mod;admLog(a.mod?'Giao quyền kiểm duyệt':'Bỏ quyền kiểm duyệt',u.name,'')}
  toast({warn:'Đã nhắc nhở',d7:'Đã khoá 7 ngày',ban:'Đã khoá vĩnh viễn',open:'Đã mở khoá',mod:a.mod?'Đã giao quyền kiểm duyệt':'Đã bỏ quyền kiểm duyệt'}[k])}
-V.adTk=()=>{const L=allAccs().filter(x=>!ADU.q||noDia(x.u.name+' '+x.u.phone+' '+x.u.area).includes(noDia(ADU.q)));
- return admHdr('Tài khoản',L.length+' tài khoản')+`<div class="wrap"><input class="f" type="search" id="adq" placeholder="Tìm tên, số điện thoại, khu vực" value="${esc(ADU.q)}" aria-label="Tìm tài khoản"></div>
+V.adTk=()=>{const L=allAccs().filter(x=>!ADU.q||noDia(x.u.name+' '+x.u.area).includes(noDia(ADU.q)));
+ return admHdr('Tài khoản',L.length+' tài khoản')+`<div class="wrap"><input class="f" type="search" id="adq" placeholder="Tìm tên, khu vực" value="${esc(ADU.q)}" aria-label="Tìm tài khoản"></div>
  <div class="wrap"><div class="card" style="padding:2px 14px">${L.map(({who,a,u})=>{const st=accStatus(a),np=(D.cd?.posts||[]).filter(p=>p.by.who===who&&!p.removed).length;return`<div class="li" data-a="admAcc" data-id="${who}" style="cursor:pointer">${avatar(u.name,34)}<div style="flex:1;min-width:0;font-size:13px"><b>${esc(u.name)}</b>${a.mod?' <span class="chip" style="font-size:10px;padding:2px 6px">Kiểm duyệt</span>':''}<br><span class="muted">${u.area?esc(u.area)+' · ':''}${np} bài · ${(a.warn||[]).length} lần nhắc</span></div>${tg(st)}</div>`}).join('')}</div></div>`};
-function admAcc(who){const a=accOf(who),u=uInfo(who),me0=meCd().who,S=(()=>{const save0=D.as;try{D.as=who==='chu'?'':(tpOf(who)?who:save0);return who==='chu'||tpOf(who)?cdScore():null}finally{D.as=save0}})();
- const pen=(a.pen||[]).filter(x=>x.at>=Date.now()-30*864e5);
- openD(u.name,`<div class="sm muted">${esc(u.area||'')} · ${esc(u.phone||'')} · tạo ${fd(dstr(a.created))}/${dstr(a.created).slice(0,4)} · dùng app ${Math.round(a.onl/360)/10} giờ</div><div>${tg(accStatus(a))}</div>
+function admAcc(who){const a=accOf(who),u=uInfo(who),me0=meCd().who;
+ const pen=(a.vi||[]).filter(x=>x.at>=Date.now()-90*864e5);
+ openD(u.name,`<div class="sm muted">${esc(u.area||'')} · tạo ${fd(dstr(a.created))}/${dstr(a.created).slice(0,4)}</div><div>${tg(accStatus(a))}</div>
  <div class="card" style="border:1px solid var(--line);padding:4px 14px"><div class="li"><div style="flex:1;font-size:13px">Thẻ giáo viên</div><b class="sm">${a.card?.st==='ok'?'Đã xác thực'+(a.card.demo?' (mẫu)':''):a.card?.st==='cho'?'Chờ duyệt':a.card?.st==='tuchoi'?'Bị từ chối':'Chưa gửi'}</b></div>
- <div class="li"><div style="flex:1;font-size:13px">Điểm ẩn</div><b class="sm">${S?S.score+' (quản lý '+S.mgmt+', đóng góp '+Math.round(S.comm)+', vi phạm −'+S.pen+')':'chỉ tính được trên máy chủ'}</b></div>
- <div class="li"><div style="flex:1;font-size:13px">Vi phạm 30 ngày</div><b class="sm">${pen.length?pen.map(x=>x.why).join(', '):'không có'}</b></div>
+  <div class="li"><div style="flex:1;font-size:13px">Vi phạm 90 ngày</div><b class="sm">${pen.length?pen.map(x=>x.why).join(', '):'không có'}</b></div>
  <div class="li"><div style="flex:1;font-size:13px">Lần nhắc nhở</div><b class="sm">${(a.warn||[]).length}</b></div></div>
  <div class="grid2"><button type="button" class="btn l" data-a="admPen2" data-id="${who}" data-k="warn">Nhắc nhở</button><button type="button" class="btn l" data-a="admPen2" data-id="${who}" data-k="d7">Khoá 7 ngày</button><button type="button" class="btn l" data-a="admPen2" data-id="${who}" data-k="ban" style="color:var(--red)">Khoá vĩnh viễn</button><button type="button" class="btn l" data-a="admPen2" data-id="${who}" data-k="open">Mở khoá</button></div>
  ${who!=='chu'?`<button type="button" class="btn l full" data-a="admPen2" data-id="${who}" data-k="mod">${a.mod?'Bỏ quyền kiểm duyệt viên':'Giao quyền kiểm duyệt viên'}</button>`:''}`,`<button type="button" class="btn" data-a="close">Đóng</button>`)}
@@ -825,13 +805,12 @@ function admGovForm(){const ps=(D.cd?.posts||[]).filter(p=>!p.removed);
  ${fs('pid','Nội dung cần gỡ','',[['','Chọn bài…'],...ps.map(p=>[p.id,(p.by.name.split(' ').slice(-1)[0])+': '+p.text.slice(0,50)])])}<div class="sm muted">Bài được chọn sẽ bị gỡ ngay khi lưu. Thời điểm xử lý được ghi tự động.</div>`,null,
  o=>{if(!o.coQuan.trim()||!o.recv)return'Nhập cơ quan và thời điểm nhận';const p=ps.find(x=>x.id===o.pid);if(!p)return'Chọn nội dung cần gỡ';p.removed=true;p.hidden=true;p.repDone=true;const recv=new Date(o.recv).getTime();
   D.adm.gov.unshift({coQuan:o.coQuan.trim(),so:o.so,recv,doneAt:Date.now(),what:p.by.name+': '+p.text.slice(0,80)});admLog('Gỡ theo yêu cầu cơ quan chức năng',p.by.name,o.coQuan.trim());toast('Đã gỡ và ghi nhật ký')})}
-function applyCfg(){const c=D.cdCfg;if(!c)return;['days','hours','xe','hv','acts','caTp'].forEach(k=>{if(c[k]!=null)CDREQ[k]=+c[k]});['lock','reopen'].forEach(k=>{if(c[k]!=null)CDS[k]=+c[k]})}
+function applyCfg(){}
 V.adCfg=()=>{admInit();const all=allAccs(),posts=(D.cd?.posts||[]),wk=Date.now()-7*864e5;
  const st=[['Tài khoản',all.length],['Đã xác thực',all.filter(x=>x.a.card?.st==='ok').length],['Chờ duyệt thẻ',D.adm.cards.filter(c=>c.st==='cho').length+(myAcc().card?.st==='cho'?1:0)],['Báo cáo chờ',openReports().length],['Bài 7 ngày',posts.filter(p=>p.at>=wk&&!p.removed).length],['Đang bị khoá',all.filter(x=>x.a.ban||x.a.banUntil>Date.now()).length]];
- const c=Object.assign({hideAt:3},D.cdCfg||{},{days:CDREQ.days,hours:CDREQ.hours,xe:CDREQ.xe,hv:CDREQ.hv,acts:CDREQ.acts,caTp:CDREQ.caTp,lock:CDS.lock,reopen:CDS.reopen});
+ const c=Object.assign({hideAt:3},D.cdCfg||{});
  return admHdr('Tổng quan, cài đặt','')+`<div class="wrap"><div class="stats">${st.map(([l,v])=>`<div class="stat"><b>${v}</b><span class="sm muted">${l}</span></div>`).join('')}</div></div>
- <div class="wrap"><h2>Điều kiện vào cộng đồng</h2><div class="card"><form id="cfgf" onsubmit="return false"><div class="grid2">${fi('days','Tuổi tài khoản (ngày)',c.days,'number')}${fi('hours','Giờ dùng app',c.hours,'number')}${fi('hv','Số học viên tối thiểu',c.hv,'number')}${fi('acts','Số lần ghi chép',c.acts,'number')}${fi('xe','Số xe tối thiểu',c.xe,'number')}${fi('caTp','Ca chốt (thầy phụ)',c.caTp,'number')}</div>
- <div class="b" style="margin-top:6px">Điểm ẩn và báo cáo</div><div class="grid2">${fi('lock','Khoá khi điểm dưới',c.lock,'number')}${fi('reopen','Mở lại khi đạt',c.reopen,'number')}${fi('hideAt','Tự ẩn bài khi có (người báo)',c.hideAt,'number')}</div>
+ <div class="wrap"><h2>Cài đặt cộng đồng</h2><div class="card"><div class="sm muted">Vào cộng đồng chỉ cần xác thực giáo viên. Không có điểm ẩn, chỉ khoá khi vi phạm và luôn ghi lý do.</div><form id="cfgf" onsubmit="return false"><div class="grid2">${fi('hideAt','Tự ẩn bài khi có (người báo)',c.hideAt,'number')}</div>
  <button type="button" class="btn full" data-a="admCfgSave" style="margin-top:10px">Lưu cài đặt</button></form></div></div>
  <div class="wrap"><button class="btn l full" data-a="cdRules">Xem tiêu chuẩn cộng đồng</button></div><div style="height:16px"></div>`};
 function adminAct(a,id,k,el){if(/^adm/.test(a)&&isTp()){toast('Chỉ chủ app vào được trang quản trị');return true}switch(a){
@@ -844,7 +823,7 @@ function adminAct(a,id,k,el){if(/^adm/.test(a)&&isTp()){toast('Chỉ chủ app v
  case'admPen2':if(k==='ban'&&!sure(el,'Bấm lần nữa để khoá vĩnh viễn'))return true;admPen(id,k,'pl');save();admAcc(id);render();return true;
  case'admAcc':admAcc(id);return true;
  case'admGovNew':admGovForm();return true;
- case'admCfgSave':{const f=Object.fromEntries([...$('#cfgf').elements].filter(e=>e.name).map(e=>[e.name,+e.value]));if(f.reopen<f.lock){toast('Mức mở lại phải lớn hơn hoặc bằng mức khoá');return true}if(Object.values(f).some(v=>!(v>=0))){toast('Nhập số hợp lệ');return true}D.cdCfg=f;applyCfg();admLog('Đổi cài đặt cộng đồng','',JSON.stringify(f));toast('Đã lưu cài đặt');return false}
+ case'admCfgSave':{const f=Object.fromEntries([...$('#cfgf').elements].filter(e=>e.name).map(e=>[e.name,+e.value]));if(Object.values(f).some(v=>!(v>=0))){toast('Nhập số hợp lệ');return true}D.cdCfg=f;applyCfg();admLog('Đổi cài đặt cộng đồng','',JSON.stringify(f));toast('Đã lưu cài đặt');return false}
  case'cdRules':U.tab='cdrules';location.hash='cdrules';return false;
  case'rulesAgree':if(!$('#rulesok')?.checked){toast('Tích ô cam kết trước');return true}myAcc().rulesV=RULES_V;myAcc().rulesAt=Date.now();U.tab='cd';location.hash='cd';toast('Chào mừng bạn đến cộng đồng');return false;
  case'cdRep':reportForm(id,k);return true;
@@ -854,44 +833,40 @@ function adminAct(a,id,k,el){if(/^adm/.test(a)&&isTp()){toast('Chỉ chủ app v
 V.cdrules=()=>cdRulesView(false);
 document.addEventListener('input',e=>{if(e.target.id==='adq'){ADU.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#adq');i.focus();try{i.setSelectionRange(p,p)}catch{}}});
 
-/* ---------- Vị trí cho cộng đồng: ghim vị trí, khoảng cách, ưu tiên thầy gần ---------- */
+/* ---------- Khu vực cho cộng đồng: chỉ chọn quận, huyện. Không lưu toạ độ của thầy, không gắn toạ độ vào bài ---------- */
 /* Toạ độ gần đúng trung tâm từng khu vực, dùng cho bài chưa có ghim và để gợi ý tên khu vực. */
 const AREA_LL={'Ba Đình':[21.034,105.814],'Hoàn Kiếm':[21.0285,105.852],'Đống Đa':[21.013,105.827],'Hai Bà Trưng':[21.006,105.857],'Thanh Xuân':[20.993,105.814],'Cầu Giấy':[21.030,105.790],'Hoàng Mai':[20.974,105.864],'Long Biên':[21.048,105.889],'Tây Hồ':[21.070,105.819],'Nam Từ Liêm':[21.012,105.760],'Bắc Từ Liêm':[21.070,105.760],'Hà Đông':[20.971,105.779],'Hoài Đức':[21.030,105.700],'Đan Phượng':[21.087,105.670],'Quốc Oai':[20.990,105.640],'Thạch Thất':[21.020,105.570],'Chương Mỹ':[20.890,105.670],'Sơn Tây':[21.138,105.505],'Ba Vì':[21.200,105.420],'Phúc Thọ':[21.100,105.550],'Thanh Oai':[20.860,105.770],'Thường Tín':[20.870,105.860],'Gia Lâm':[21.020,105.940],'Đông Anh':[21.140,105.850],'Sóc Sơn':[21.260,105.850],'Mê Linh':[21.180,105.720]};
 const RADS=[5,10,30,50];
 const hav=(a,b)=>{const R=6371,t=x=>x*Math.PI/180,dl=t(b.lat-a.lat),dg=t(b.lng-a.lng),s=Math.sin(dl/2)**2+Math.cos(t(a.lat))*Math.cos(t(b.lat))*Math.sin(dg/2)**2;return 2*R*Math.asin(Math.sqrt(s))};
 const areaLL=n=>{const v=AREA_LL[n];return v?{lat:v[0],lng:v[1]}:null};
 const nearestArea=l=>{let best=null,bd=1e9;for(const [n,v] of Object.entries(AREA_LL)){const d=hav(l,{lat:v[0],lng:v[1]});if(d<bd){bd=d;best=n}}return bd<25?best:''};
-const pubLoc=l=>l?{lat:Math.round(l.lat*100)/100,lng:Math.round(l.lng*100)/100}:null;   /* làm tròn khoảng 1 km để không lộ vị trí chính xác */
-const myLoc=()=>D.cd?.loc||null;
-function pLoc(x){if(x.loc)return x.loc;const b=areaLL(x.area||x.by?.area);if(!b)return null;let h=0;for(const c of String(x.id||x.by?.name||''))h=(h*31+c.charCodeAt(0))>>>0;return{lat:b.lat+((h%200)-100)/10000,lng:b.lng+(((h>>8)%200)-100)/10000}}
+const pubLoc=()=>null;
+/* khoảng cách tính giữa tâm hai quận, huyện */
+const myLoc=()=>D.cd?.area?areaLL(D.cd.area):null;
+function pLoc(x){return areaLL(x.area||x.by?.area)}
 function kmOf(x){const a=myLoc(),b=pLoc(x);return a&&b?hav(a,b):null}
-const kmTxt=k=>k==null?'':k<1?'dưới 1 km':k<10?String(Math.round(k*10)/10).replace('.',',')+' km':Math.round(k)+' km';
+const kmTxt=k=>k==null?'':k<1?'cùng khu vực':k<10?'khoảng '+String(Math.round(k)).replace('.',',')+' km':'khoảng '+Math.round(k)+' km';
 const kmPen=k=>k==null?48:k<=5?0:k<=10?6:k<=30?24:k<=50?48:120;   /* giờ cộng thêm khi xếp hạng: gần thì lên trước */
-const mapsUrl=l=>`https://www.google.com/maps/search/?api=1&query=${l.lat},${l.lng}`;
-function setMyLoc(lat,lng,src){const l={lat:+lat,lng:+lng,at:Date.now(),src};D.cd.loc=l;const a=nearestArea(l);if(a)D.cd.area=a;if(!D.cd.rad)D.cd.rad=10;save();return a}
-function askGeo(after){if(!navigator.geolocation){toast('Máy này không hỗ trợ lấy vị trí. Dán link Google Maps thay thế.');locForm(true);return}
- toast('Đang lấy vị trí… Nếu máy hỏi, bấm Cho phép.');
- navigator.geolocation.getCurrentPosition(p=>{const a=setMyLoc(p.coords.latitude,p.coords.longitude,'gps');if(dlg.open)dlg.close();render();toast('Đã ghim vị trí'+(a?', gần '+a:''))},
-  e=>{toast(e.code===1?'Chưa được phép lấy vị trí. Bạn có thể dán link Google Maps.':'Chưa lấy được vị trí. Bạn có thể dán link Google Maps.');locForm(true)},{enableHighAccuracy:false,timeout:12000,maximumAge:6e5})}
-function locForm(paste){const l=myLoc(),r=D.cd.rad||10,ar0=D.cd.area||'';
- openD('Vị trí của tôi',`<div class="sm">Ghim vị trí để app ưu tiên bài của các thầy ở gần bạn và hiện khoảng cách tới từng bài.</div>
- <div class="note">Các thầy khác chỉ thấy “cách khoảng … km”, không thấy vị trí chính xác. Vị trí được làm tròn khoảng 1 km.</div>
- ${l?`<div class="card row sb" style="border:1px solid var(--line)"><div class="sm"><b>Đã ghim</b>${D.cd.area?' · gần '+esc(D.cd.area):''}<br><span class="muted">${l.src==='gps'?'Lấy từ định vị':'Từ link Google Maps'} · ${fd(dstr(l.at))}</span></div><a class="btn s l" href="${mapsUrl(l)}" target="_blank" rel="noopener" style="text-decoration:none">Xem bản đồ</a></div>`:''}
- <button type="button" class="btn full" data-a="locGeo">${l?'Cập nhật bằng vị trí hiện tại':'Chia sẻ vị trí hiện tại'}</button>
- <label class="fl">Hoặc dán link Google Maps hay toạ độ<textarea class="f" name="pos" rows="2" placeholder="Giữ tay trên bản đồ để thả ghim, sao chép toạ độ (21.0285, 105.8520) rồi dán vào đây">${paste?'':''}</textarea></label>
+/* dùng vị trí hiện tại chỉ để gợi ý quận gần nhất, toạ độ không được lưu */
+function askGeo(){if(!navigator.geolocation){toast('Máy này không lấy được vị trí. Chọn quận, huyện trong danh sách.');locForm();return}
+ toast('Đang tìm quận gần bạn… Nếu máy hỏi, bấm Cho phép.');
+ navigator.geolocation.getCurrentPosition(p=>{const a=nearestArea({lat:p.coords.latitude,lng:p.coords.longitude});if(a){D.cd.area=a;if(!D.cd.rad)D.cd.rad=10;save();if(dlg.open)dlg.close();render();toast('Đã chọn khu vực '+a)}else{toast('Chưa có quận, huyện gần bạn trong danh sách. Chọn tay giúp.');locForm()}},
+  e=>{toast('Chưa lấy được vị trí. Chọn quận, huyện trong danh sách.');locForm()},{enableHighAccuracy:false,timeout:12000,maximumAge:6e5})}
+function locForm(){const r=D.cd.rad||10;
+ openD('Khu vực của tôi',`<div class="sm">Chọn quận, huyện nơi bạn hay dạy. App ưu tiên bài của các thầy ở gần và hiện khoảng cách giữa các khu vực.</div>
+ <div class="note">HOMei không lưu vị trí chính xác của bạn. Các thầy khác chỉ thấy tên quận, huyện trên bài đăng.</div>
+ ${fs('area','Quận, huyện',D.cd.area||'',[['','(chưa chọn)'],...AREAS.map(x=>[x,x])])}
  ${fs('rad','Ưu tiên các thầy trong bán kính',r,RADS.map(k=>[k,k+' km']))}
- <label class="fl">Tên khu vực hiện trên bài<input class="f" name="area" list="cdareas3" value="${esc(D.cd.area||'')}" placeholder="Tự điền khi ghim"></label><datalist id="cdareas3">${AREAS.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
- ${l?`<button type="button" class="btn l full" data-a="locDel" style="color:var(--red)">Xoá vị trí đã ghim</button>`:''}`,null,
- o=>{const t=decodeURIComponent(o.pos||'').trim();if(t){const m=t.match(/@?(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/)||t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);if(!m)return'Không đọc được toạ độ. Dán dạng 21.0285, 105.8520 hoặc link có toạ độ. Link rút gọn (maps.app.goo.gl) chưa đọc được.';setMyLoc(m[1],m[2],'link')}
-  D.cd.rad=+o.rad||10;const ar=String(o.area||'').trim();if(ar&&ar!==ar0)D.cd.area=ar;toast(t?'Đã ghim vị trí'+(D.cd.area?', gần '+D.cd.area:''):'Đã lưu')});
- if(paste)setTimeout(()=>$('#df')?.elements.pos?.focus(),50)}
+ <button type="button" class="btn l full" data-a="locGeo">Tự chọn quận gần tôi (không lưu toạ độ)</button>`,null,
+ o=>{D.cd.area=String(o.area||'').trim();D.cd.rad=+o.rad||10;toast(D.cd.area?'Đã chọn khu vực '+D.cd.area:'Đã bỏ chọn khu vực')})}
 function locAct(a,id,k,el){switch(a){
  case'locGeo':askGeo();return true;
  case'locOpen':locForm();return true;
- case'locDel':if(!sure(el,'Bấm lần nữa để xoá vị trí'))return true;delete D.cd.loc;dlg.close();toast('Đã xoá vị trí');return false;
  case'locLater':D.cd.locLater=Date.now();return false;
  case'cdR':CDU.r=+k;return false;
  }return null}
+/* xoá toạ độ cũ: của thầy và trong mọi bài đã đăng */
+function locClean(){if(!D.cd)return;let ch=0;if(D.cd.loc){delete D.cd.loc;ch=1}(D.cd.posts||[]).forEach(p=>{if(p.loc){delete p.loc;ch=1}});if(ch)save()}
 
 V.home0=()=>{
  const t=TODAY(),m=t.slice(0,7),near=D.diem.filter(d=>d.live).sort((a,b)=>a.dist-b.dist)[0];
@@ -964,7 +939,7 @@ V.dn=()=>{
 V.toi=()=>{if(isTp())return V.toiTp();
  const own=D.role==='diem',d=diemOf(D.diemOwn);
  return hdr(own?'Tài khoản điểm':'Tài khoản','')+
- `<div class="wrap"><div class="card"><div class="b" style="font-size:16px">${own?esc(d.name):esc(D.me.name)}</div><div class="sm muted">${own?esc(d.addr):esc(D.me.phone)+(D.me.route?' · '+esc(D.me.route):'')}</div>${own?'':'<button class="btn s l" style="margin-top:10px" data-a="meEdit">Sửa thông tin</button>'}</div></div>${own||!CG?'':(g=>`<div class="wrap"><h2>Kết nối app ôn tập</h2><div class="card"><div class="row" style="gap:14px">${CG.qr(g.code,96)}<div><div class="sm muted">Mã giáo viên của tôi</div><div style="font-size:20px;font-weight:800;letter-spacing:1px">${esc(g.code)}</div><div class="sm muted">Học viên đang dùng app ôn tập nhập mã này để kết nối với bạn. Học viên luôn phải bấm đồng ý.</div></div></div><div class="sm" style="margin-top:10px">${CG.myLinks(GVID).length} học viên đang chia sẻ tiến độ</div><a class="btn l full" href="on-tap/index.html" style="margin-top:10px;text-decoration:none">Mở app Ôn tập 600 câu ›</a></div></div>`)(CG.gvOf(GVID)||{code:''})}${own||!DIEM_ON?'':`<div class="wrap">${tlCard()}</div><div class="wrap"><button class="btn l full" data-a="lsOpen">Lịch sử chi tiêu ›</button></div>`}
+ `<div class="wrap"><div class="card"><div class="b" style="font-size:16px">${own?esc(d.name):esc(D.me.name)}</div><div class="sm muted">${own?esc(d.addr):esc(D.me.phone)}</div>${own?'':'<button class="btn s l" style="margin-top:10px" data-a="meEdit">Sửa thông tin</button>'}</div></div>${own||!CG?'':(g=>`<div class="wrap"><h2>Kết nối app ôn tập</h2><div class="card"><div class="row" style="gap:14px">${CG.qr(g.code,96)}<div><div class="sm muted">Mã giáo viên của tôi</div><div style="font-size:20px;font-weight:800;letter-spacing:1px">${esc(g.code)}</div><div class="sm muted">Học viên đang dùng app ôn tập nhập mã này để kết nối với bạn. Học viên luôn phải bấm đồng ý.</div></div></div><div class="sm" style="margin-top:10px">${CG.myLinks(GVID).length} học viên đang chia sẻ tiến độ</div><a class="btn l full" href="on-tap/index.html" style="margin-top:10px;text-decoration:none">Mở app Ôn tập 600 câu ›</a></div></div>`)(CG.gvOf(GVID)||{code:''})}${own||!DIEM_ON?'':`<div class="wrap">${tlCard()}</div><div class="wrap"><button class="btn l full" data-a="lsOpen">Lịch sử chi tiêu ›</button></div>`}
  ${own?'':tpSection()}${acctCard()}
  <div class="wrap"><h2>Sắp có</h2><div class="card sm muted">${DIEM_ON?'Tích điểm, ưu đãi (giai đoạn 2) · Diễn đàn giáo viên (giai đoạn 3)':'Cộng đồng giáo viên · Thầy phụ đăng nhập riêng · Đọc hoá đơn, màn DAT bằng ảnh'}</div></div>`;
 };
@@ -1037,7 +1012,7 @@ const fs=(n,l,v,opts)=>`<label class="fl">${l}<select class="f" name="${n}">${op
 const num=s=>+String(s||'').replace(/[^\d]/g,'')||0;
 
 function hvForm(h){const n=!h;h=h||{id:uid('h'),name:'',phone:'',hang:'B2',fee:0,paid:0,start:TODAY(),dat:0,lt:0,ltLast:'',status:'moi',note:''};
- openD(n?'Thêm học viên':'Hồ sơ học viên',`${fi('name','Họ tên *',h.name)}<div class="grid2">${fi('phone','Số điện thoại',h.phone,'tel')}${fs('hang','Hạng',h.hang,[['B1','B1'],['B2','B2 / B'],['C1','C1'],['C','C']])}</div><div class="grid2">${fi('fee','Giá hồ sơ (đ)',h.fee?nf(h.fee):'','text','inputmode="numeric"')}${n?fi('pay','Thu ngay hôm nay (đ)','','text','inputmode="numeric"'):`<div class="fl">Đã thu<div class="row" style="gap:8px;min-height:44px"><b>${money(h.paid)}</b><button type="button" class="btn s l" data-a="hvPay" data-id="${h.id}">Thu thêm</button></div></div>`}</div><div class="grid2">${fi('start','Ngày nhận',h.start,'date')}${fs('status','Trạng thái',h.status,Object.entries(HVST).map(([k,v])=>[k,v[0]]))}</div><div class="grid2">${fi('dat','Km DAT đã chạy',h.dat,'number','min="0"')}${fs('xe','Xe tập',h.xe||'',[['','Chưa gán'],...D.xe.map(x=>[x.id,x.plate])])}</div>${(D.tp||[]).length?fs('gv','Thầy phụ trách',h.gv||'',[['','Chủ xe tự dạy'],...D.tp.map(t=>[t.id,t.name])]):''}${(D.tp||[]).length?`<div class="b" style="margin-top:6px">Giao khoán</div><div class="grid2">${fs('kt','Khoán cho thầy',h.khoan?.tp||'',[['','Không khoán'],...D.tp.map(t=>[t.id,t.name+(t.xeRieng?' · xe riêng':'')])])}${fi('ka','Tiền khoán (đ)',h.khoan?.amt?nf(h.khoan.amt):'','text','inputmode="numeric"')}</div>${fi('kmoc','Nhắc khi tiến độ dạy đạt (%)',(h.khoan?.moc||[50,100]).join(', '),'text','inputmode="decimal"')}<div class="sm muted">Giao trọn phần dạy lái cho thầy với một số tiền. Tiến độ tính theo km và giờ DAT. Trả tới đâu ghi tới đó ở Tiền → Khoán học viên. Chọn “Không khoán” để thu hồi.</div>`:''}${n?'':`<button type="button" class="btn l" data-a="datNew" data-id="${h.id}">${ico('cam')}Chụp màn DAT để cập nhật km, giờ</button>`}${fi('note','Ghi chú',h.note)}${n?'<div class="note">Lưu xong, bấm <b>Mời học lý thuyết</b> trên thẻ học viên để gửi link. Học viên đồng ý thì tiến độ lý thuyết tự cập nhật về đây.</div>':`<div class="row"><a class="btn s l" href="tel:${esc(h.phone)}">Gọi</a><a class="btn s l" href="https://zalo.me/${esc(String(h.phone).replace(/\D/g,''))}" target="_blank" rel="noopener">Zalo</a><button type="button" class="btn s l" data-a="hvDel" data-id="${h.id}" style="color:var(--red);margin-left:auto">Xoá</button></div>`}`,null,
+ openD(n?'Thêm học viên':'Hồ sơ học viên',`${fi('name','Tên gọi *',h.name,'text','placeholder="VD: Anh Đức, Lan B2"')}<div class="grid2">${fi('phone','Số điện thoại',h.phone,'tel')}${fs('hang','Hạng',h.hang,[['B1','B1'],['B2','B2 / B'],['C1','C1'],['C','C']])}</div><div class="grid2">${fi('fee','Giá hồ sơ (đ)',h.fee?nf(h.fee):'','text','inputmode="numeric"')}${n?fi('pay','Thu ngay hôm nay (đ)','','text','inputmode="numeric"'):`<div class="fl">Đã thu<div class="row" style="gap:8px;min-height:44px"><b>${money(h.paid)}</b><button type="button" class="btn s l" data-a="hvPay" data-id="${h.id}">Thu thêm</button></div></div>`}</div><div class="grid2">${fi('start','Ngày nhận',h.start,'date')}${fs('status','Trạng thái',h.status,Object.entries(HVST).map(([k,v])=>[k,v[0]]))}</div><div class="grid2">${fi('dat','Km DAT đã chạy',h.dat,'number','min="0"')}${fs('xe','Xe tập',h.xe||'',[['','Chưa gán'],...D.xe.map(x=>[x.id,x.plate])])}</div>${(D.tp||[]).length?fs('gv','Thầy phụ trách',h.gv||'',[['','Chủ xe tự dạy'],...D.tp.map(t=>[t.id,t.name])]):''}${(D.tp||[]).length?`<div class="b" style="margin-top:6px">Giao khoán</div><div class="grid2">${fs('kt','Khoán cho thầy',h.khoan?.tp||'',[['','Không khoán'],...D.tp.map(t=>[t.id,t.name+(t.xeRieng?' · xe riêng':'')])])}${fi('ka','Tiền khoán (đ)',h.khoan?.amt?nf(h.khoan.amt):'','text','inputmode="numeric"')}</div>${fi('kmoc','Nhắc khi tiến độ dạy đạt (%)',(h.khoan?.moc||[50,100]).join(', '),'text','inputmode="decimal"')}<div class="sm muted">Giao trọn phần dạy lái cho thầy với một số tiền. Tiến độ tính theo km và giờ DAT. Trả tới đâu ghi tới đó ở Tiền → Khoán học viên. Chọn “Không khoán” để thu hồi.</div>`:''}${n?'':`<button type="button" class="btn l" data-a="datNew" data-id="${h.id}">${ico('cam')}Chụp màn DAT để cập nhật km, giờ</button>`}${fi('note','Ghi chú',h.note)}${n?'<div class="note">Lưu xong, bấm <b>Mời học lý thuyết</b> trên thẻ học viên để gửi link. Học viên đồng ý thì tiến độ lý thuyết tự cập nhật về đây.</div>':`<div class="row"><a class="btn s l" href="tel:${esc(h.phone)}">Gọi</a><a class="btn s l" href="https://zalo.me/${esc(String(h.phone).replace(/\D/g,''))}" target="_blank" rel="noopener">Zalo</a><button type="button" class="btn s l" data-a="hvDel" data-id="${h.id}" style="color:var(--red);margin-left:auto">Xoá</button></div>`}`,null,
  o=>{if(!o.name.trim())return'Nhập họ tên';if(o.kt&&!num(o.ka))return'Nhập tiền khoán';Object.assign(h,{name:o.name.trim(),phone:o.phone.trim(),hang:o.hang,fee:num(o.fee),xe:o.xe||'',gv:o.gv||'',start:o.start,status:o.status,dat:Math.max(0,+o.dat||0),note:o.note});if(o.kt!==undefined){if(o.kt){const same=h.khoan&&h.khoan.tp===o.kt;const moc=[...new Set(String(o.kmoc||'').split(/[^0-9]+/).map(Number).filter(x=>x>0&&x<=100))].sort((a,b)=>a-b);h.khoan=Object.assign(same?h.khoan:{date:TODAY()},{tp:o.kt,amt:num(o.ka),moc:moc.length?moc:[50,100]});h.gv=o.kt;if(tpOf(o.kt)?.xeRieng)h.xe='';if(!same)D.ca.forEach(c=>{if(c.hv===h.id&&c.st==='len'&&c.date>=TODAY())c.gv=o.kt})}else if(h.khoan){if(h.gv===h.khoan.tp)h.gv='';delete h.khoan}}if(n){h.ltLast=TODAY();h.tok=Math.random().toString(36).slice(2,10);D.hv.unshift(h);const v=num(o.pay);if(v)D.thu.push({id:uid('t'),hv:h.id,date:TODAY(),amt:v,note:'Học phí'})}toast(n?'Đã thêm học viên':'Đã lưu')})}
 let CPI=null;
 const INV_PROMPT=`Đây là ảnh hoá đơn, biên lai hoặc phiếu thu ở Việt Nam cho một khoản chi của xe tập lái (đổ xăng dầu, rửa xe, gửi xe, sửa chữa, bảo dưỡng, thay dầu, vá lốp, ăn uống, phí đường bộ…). Ảnh có thể xoay, nghiêng, mờ: đọc cẩn thận.
@@ -1109,15 +1084,15 @@ const m2p=m=>m==null?'':Math.floor(m/60)+':'+String(m%60).padStart(2,'0');
 const kn=v=>{if(v==null||v==='')return null;const n=+String(v).replace(',','.').replace(/[^\d.]/g,'');return isFinite(n)?n:null};
 async function shrink(file,max=1600){try{const bm=await createImageBitmap(file,{imageOrientation:'from-image'});const k=Math.min(1,max/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return await new Promise(r=>c.toBlob(b=>r(b||file),'image/jpeg',.82))}catch{return file}}
 const DAT_PROMPT=`Đây là ảnh chụp màn hình thiết bị DAT (giám sát học lái xe đường trường) ở Việt Nam. Ảnh có thể bị xoay 90 độ, chói nắng hoặc chụp nghiêng: hãy xoay trong đầu và đọc cẩn thận.
-Cần đọc: họ tên và mã học viên nếu màn hình có hiện; trong khung "Dữ liệu học viên", cột "ĐÃ HỌC" có quãng đường (km) và thời gian (giờ:phút); khung "ĐÊM" có Giờ (giờ:phút); khung "AT" có Giờ (giờ:phút, N/A là không có); biển số xe nếu có.
+Cần đọc: trong khung "Dữ liệu học viên", cột "ĐÃ HỌC" có quãng đường (km) và thời gian (giờ:phút); khung "ĐÊM" có Giờ (giờ:phút); khung "AT" có Giờ (giờ:phút, N/A là không có). Không cần đọc họ tên, mã học viên hay biển số.
 Chỉ trả về JSON đúng mẫu, không giải thích. Km dùng dấu chấm thập phân. Ô nào không đọc được để null, không đoán:
-{"hoTen":"","maHV":"","bienSo":"","km":0,"gio":"hh:mm","demGio":"hh:mm","atGio":"hh:mm","docRo":true,"ghiChu":""}
+{"km":0,"gio":"hh:mm","demGio":"hh:mm","atGio":"hh:mm","docRo":true,"ghiChu":""}
 "docRo" = false nếu ảnh mờ hoặc không chắc số nào; ghi số không chắc vào "ghiChu".`;
 let DT=null;
 const normN=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z ]/g,'').trim();
 function datForm(h){DT={h,blob:null,url:'',res:null};drawDat()}
 function drawDat(){const h=DT.h,r=DT.res||{},t=tgtOf(h);
- openD('Cập nhật DAT · '+h.name,`<div class="sm muted">Chụp màn hình thiết bị DAT có khung “Dữ liệu học viên”. App đọc km, giờ, giờ đêm, giờ AT rồi lưu kèm ảnh.</div>
+ openD('Cập nhật DAT · '+h.name,`<div class="sm muted">Chụp màn hình thiết bị DAT có khung “Dữ liệu học viên”. App đọc km, giờ, giờ đêm, giờ AT rồi chỉ lưu các con số. Ảnh không được lưu lại.</div>
  <label class="btn o full" style="cursor:pointer">${ico('cam')}${DT.url?'Chụp lại':'Chụp màn DAT'}<input type="file" accept="image/*" capture="environment" id="datf" style="display:none"></label>
  ${DT.url?`<img src="${DT.url}" alt="Ảnh màn DAT vừa chụp" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#111">`:''}
  <div id="dst" class="sm">${DT.msg||''}</div>
@@ -1132,16 +1107,16 @@ async function datPick(file){if(!file)return;DT.blob=await shrink(file);DT.url=U
   if(!r||kn(r.km)==null){DT.msg='<span style="color:var(--red)">Không đọc được số km. Chụp lại rõ hơn hoặc nhập tay.</span>';drawDat();return}
   DT.res={km:kn(r.km),gio:r.gio||'',demGio:r.demGio||'',atGio:r.atGio&&r.atGio!=='N/A'?r.atGio:''};
   const warn=[];if(r.docRo===false)warn.push('Ảnh chưa rõ'+(r.ghiChu?': '+esc(r.ghiChu):'')+'. Kiểm tra lại số.');
-  if(r.hoTen&&normN(r.hoTen)&&!normN(DT.h.name).includes(normN(r.hoTen).split(' ').pop()))warn.push(`Tên trên màn DAT là <b>${esc(r.hoTen)}</b>, khác học viên đang chọn.`);
+  
   if(kn(r.km)<(DT.h.dat||0))warn.push(`Km đọc được (${kn(r.km)}) nhỏ hơn lần trước (${DT.h.dat}).`);
   DT.msg=`<span style="color:var(--ok)"><b>Đã đọc xong.</b></span> Kiểm tra số rồi bấm Lưu.${warn.length?'<div class="note" style="margin-top:6px">'+warn.join('<br>')+'</div>':''}`;drawDat()}
  catch(e){DT.msg=`<span style="color:var(--red)">${e?.code==='rate_limited'?'Đọc ảnh đang bị giới hạn, thử lại sau ít phút.':e?.code==='not_granted'?'Chưa được cho phép đọc ảnh.':'Đọc ảnh lỗi.'} Nhập tay các ô bên dưới.</span>`;drawDat()}}
 async function datSave(){const h=DT.h,o=fv(),km=kn(o.km),m=p2m(o.gio);if(km==null){toast('Nhập số km');return}
- let img='';if(DT.blob){try{const a=await window.claude?.use?.('assets');if(a)img=(await a.upload(DT.blob)).url}catch{}}
+ const img='';/* ảnh DAT không lưu: đọc xong chỉ giữ số km và giờ */
  Object.assign(h,{dat:km,datM:m,datNi:p2m(o.dem),datAt:p2m(o.at),datAtT:Date.now()});
  const t=tgtOf(h);if(h.status==='moi'&&km>0)h.status='hoc';
  (h.datLog=h.datLog||[]).push({t:Date.now(),km,m,ni:h.datNi,at:h.datAt,img});
- DT=null;save();dlg.close();render();toast(img?'Đã lưu số DAT và ảnh':'Đã lưu số DAT')}
+ DT=null;save();dlg.close();render();toast('Đã lưu số DAT')}
 
 /* ---------- xử lý ---------- */
 function donNext(id){const o=D.don.find(z=>z.id===id);if(!o)return;const nx={moi:'lam',lam:'toi',toi:'xong'}[o.st];if(!nx)return;o.st=nx;
@@ -1199,7 +1174,7 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
   openD(n?'Thêm dịch vụ':'Sửa dịch vụ',`${fi('name','Tên dịch vụ *',x.name)}${fi('desc','Mô tả ngắn',x.desc)}${fi('price','Giá (đ) *',x.price?nf(x.price):'','text','inputmode="numeric"')}`,null,o=>{if(!o.name.trim()||!num(o.price))return'Nhập tên và giá';Object.assign(x,{name:o.name.trim(),desc:o.desc,price:num(o.price)});if(n)d.svc.push(x);toast('Đã lưu dịch vụ')});return}
  case'vcNew':{const d=diemOf(D.diemOwn);openD('Tạo voucher',`${fs('svc','Áp cho dịch vụ','',d.svc.map(s=>[s.id,s.name+' · '+money(s.price)]))}<div class="grid2">${fi('off','Giảm (đ) *','','text','inputmode="numeric"')}${fi('max','Số mã tối đa','100','number')}</div>${fi('exp','Hạn dùng',addD(TODAY(),14),'date')}`,null,o=>{const s=d.svc.find(z=>z.id===o.svc),off=num(o.off);if(!s||!off)return'Chọn dịch vụ và số tiền giảm';D.vc.push({id:uid('v'),diem:d.id,title:s.name+' −'+money(off),svc:s.id,off,exp:o.exp,max:+o.max||100,issued:0,used:0});toast('Đã tạo voucher')});return}
  case'posEdit':{const d=diemOf(D.diemOwn);openD('Vị trí điểm',`<div class="sm muted">Mở Google Maps, giữ ngón tay lên đúng vị trí điểm để thả ghim, rồi sao chép toạ độ (dạng 21.2010, 105.4210) hoặc link chia sẻ và dán vào đây.</div><label class="fl">Toạ độ hoặc link Google Maps<textarea class="f" name="pos">${tamPos(d)?'':esc(d.lat+', '+d.lng)}</textarea></label>`,null,o=>{const t=decodeURIComponent(o.pos||'');const m=t.match(/@?(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/)||t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);if(!m)return'Không đọc được toạ độ. Dán dạng 21.2010, 105.4210, hoặc link có toạ độ. Link rút gọn (maps.app.goo.gl) chưa đọc được.';d.lat=+m[1];d.lng=+m[2];toast('Đã lưu vị trí điểm')});return}
- case'meEdit':openD('Thông tin của tôi',`${fi('name','Họ tên',D.me.name)}${fi('phone','Số điện thoại',D.me.phone,'tel')}${fi('route','Tuyến hay chạy DAT',D.me.route)}`,null,o=>{Object.assign(D.me,o);if(CG)CG.gvEnsure(GVID,D.me.name,D.me.phone);toast('Đã lưu')});return;
+ case'meEdit':openD('Thông tin của tôi',`${fi('name','Họ tên',D.me.name)}${fi('phone','Số điện thoại',D.me.phone,'tel')}`,null,o=>{Object.assign(D.me,o);if(CG)CG.gvEnsure(GVID,D.me.name,D.me.phone);toast('Đã lưu')});return;
  default:return}
  save();render()});
 function showVc(mid){const m=D.myvc.find(z=>z.id===mid),v=m&&D.vc.find(z=>z.id===m.vc);if(!v)return;
@@ -1291,9 +1266,39 @@ document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!
 {const _cd=caDone;caDone=k=>{_cd(k);const km=gpsKmCa(k);if(km==null||!$('#db'))return;const d=document.createElement('div');d.className='note';d.style.background='var(--g2)';d.style.color='var(--g)';
  d.innerHTML=`📍 GPS: xe chạy <b>${kmf(km)} km</b> trong giờ ca này. <button type="button" class="btn s l" style="margin-left:6px" data-a="gpsFill" data-km="${km.toFixed(1)}">Điền km cuối</button>`;$('#db').appendChild(d)}}
 
+/* ---------- HOMei biết gì về tôi: xem, tải về, xoá toàn bộ ---------- */
+SUBTAB.gv.dulieu='toi';
+const PRIV=()=>typeof HMC!=='undefined';
+V.dulieu=()=>{const P=PRIV(),cd=D.cd||{},myPosts=(cd.posts||[]).filter(p=>p.by&&p.by.who===meCd().who&&!p.removed).length,card=myAcc?myAcc().card:null;
+ const links=D.shareOn===true?D.hv.filter(h=>h.tok&&!(h.tokExp&&Date.now()>h.tokExp)).length:0,lt=(()=>{try{return CG?CG.myLinks(GVID).length:0}catch{return 0}})();
+ const row=(l,v)=>`<div class="li"><div style="flex:1;font-size:13px">${l}</div><b class="sm" style="text-align:right">${v}</b></div>`;
+ return hdr('HOMei biết gì về tôi','')+`<div class="wrap"><div class="card"><div class="b" style="font-size:16px">${P&&HMC.enc()?'Dữ liệu của bạn được mã hoá trên máy này':P?'Dữ liệu của bạn':'Bản thử: dữ liệu chỉ nằm trên máy này'}</div><div class="sm" style="margin-top:6px;line-height:1.5">${P?(HMC.enc()?'Học viên, lịch, thu chi, xe… được mã hoá ngay trên máy bạn trước khi lưu lên máy chủ. Khoá giải mã chỉ có trên máy của bạn, mở bằng mật khẩu hoặc mã khôi phục. HOMei và người quản trị máy chủ không đọc được.':'Dữ liệu đang được lưu lên máy chủ.'):'Bản thử lưu mọi thứ trong trình duyệt của máy này, không gửi đi đâu.'}</div></div></div>
+ <div class="wrap"><h2>Dữ liệu bạn đã nhập</h2><div class="card" style="padding:2px 14px">${row('Học viên',D.hv.length)}${row('Xe',D.xe.length)}${row('Ca dạy',(D.ca||[]).length)}${row('Khoản thu, khoản chi',(D.thu||[]).length+D.cp.length)}${row('Thầy phụ',(D.tp||[]).length)}</div></div>
+ <div class="wrap"><h2>Thông tin được gửi ra ngoài</h2><div class="card" style="padding:2px 14px">
+ ${row('Tài khoản đăng nhập',P?esc(HMC.email())+' · tên '+esc(D.me.name):'(bản thử không có)')}
+ ${row('Link học viên',D.shareOn===true?links+' link đang mở · hết hạn sau 90 ngày':'Đang tắt')}
+ ${row('Học viên kết nối app ôn tập',lt?lt+' học viên đã đồng ý chia sẻ tiến độ':'Chưa có')}
+ ${row('Bài đăng cộng đồng',myPosts?myPosts+' bài · tên, khu vực, nội dung':'Chưa có')}
+ ${row('Xác thực giáo viên',card?.st==='ok'?'Đã xác thực · ảnh đã xoá':card?.st==='cho'?'Đang chờ duyệt · ảnh xoá sau khi duyệt':'Chưa gửi')}</div>
+ <p class="sm muted">Link học viên và kết nối app ôn tập cần đi qua máy chủ nên không mã hoá. Chỉ phần bạn bật mới được gửi, và bạn tắt được bất cứ lúc nào.</p></div>
+ <div class="wrap"><h2>HOMei không thu</h2><div class="card sm" style="line-height:1.7">Vị trí chính xác của bạn · Giờ dùng app, số lần thao tác · Điểm chấm hành vi · Ảnh màn DAT (đọc xong là bỏ) · Danh bạ, ảnh trong máy · Số điện thoại học viên khi chưa được đồng ý</div></div>
+ <div class="wrap"><h2>Quyền của bạn</h2><div class="card" style="display:flex;flex-direction:column;gap:10px">
+ <button class="btn l" data-a="pvDown">Tải về toàn bộ dữ liệu</button>
+ ${P&&HMC.enc()?'<button class="btn l" data-a="pvCode">Tạo mã khôi phục mới</button>':''}
+ <button class="btn l" data-a="pvDel" style="color:var(--red)">Xoá toàn bộ dữ liệu${P?' và tài khoản':''}</button></div></div><div style="height:16px"></div>`};
+{const _toi=V.toi;V.toi=()=>{const h=_toi(),m='<div class="wrap"><h2>Sắp có</h2>';return h.includes(m)&&!isTp()?h.replace(m,`<div class="wrap"><button class="btn l full" data-a="tab" data-k="dulieu">HOMei biết gì về tôi ›</button></div>`+m):h}}
+document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!/^pv/.test(a))return;
+ if(a==='pvDown'){if(PRIV()){HMC.exportData();return}const j=JSON.stringify(D,null,1);openD('Bản sao dữ liệu',`<div class="sm">Bản thử không tải file được. Sao chép nội dung dưới đây rồi dán vào ghi chú để lưu.</div><textarea class="f" id="pvj" rows="8" readonly>${esc(j)}</textarea>`,`<button type="button" class="btn l" data-a="close">Đóng</button><button type="button" class="btn" data-a="pvCopy">Sao chép</button>`)}
+ else if(a==='pvCopy'){const t=$('#pvj');try{await navigator.clipboard.writeText(t.value);toast('Đã sao chép')}catch{t.select();toast('Giữ tay vào ô để sao chép')}}
+ else if(a==='pvCode'){if(!sure(el,'Bấm lần nữa: mã khôi phục cũ sẽ hết dùng được'))return;try{const c=await HMC.newRecovery();openD('Mã khôi phục mới',`<div class="sm">Lưu mã này ở nơi an toàn. Mã cũ đã hết dùng được. HOMei không lưu mã này.</div><div style="font:700 19px/1.4 ui-monospace,Menlo,monospace;background:var(--g2);border-radius:12px;padding:12px;text-align:center;word-break:break-all">${esc(c)}</div>`,`<button type="button" class="btn" data-a="close">Đã lưu</button>`)}catch(err){toast('Chưa tạo được: '+(err.message||err))}}
+ else if(a==='pvDel'){openD('Xoá toàn bộ',`<div class="sm" style="line-height:1.5">Xoá vĩnh viễn học viên, lịch, thu chi, xe, link học viên, kết nối và ${PRIV()?'tài khoản đăng nhập':'dữ liệu trên máy này'}. Không khôi phục được. Nên <b>tải về</b> trước.</div>${fi('ok','Gõ XOA để xác nhận','','text','autocapitalize="characters" autocomplete="off"')}${PRIV()&&HMC.hasPw()?fi('pw','Mật khẩu tài khoản','','password','autocomplete="current-password"'):PRIV()?'<div class="sm muted">Google sẽ hỏi lại tài khoản để xác nhận.</div>':''}`,`<button type="button" class="btn l" data-a="close">Huỷ</button><button type="button" class="btn" style="background:var(--red)" data-a="pvDelGo">Xoá vĩnh viễn</button>`)}
+ else if(a==='pvDelGo'){const f=$('#df').elements;if(String(f.ok.value).trim().toUpperCase()!=='XOA'){toast('Gõ XOA để xác nhận');return}el.disabled=true;el.textContent='Đang xoá…';
+  if(PRIV()){try{await HMC.deleteAll(f.pw?f.pw.value:'')}catch(err){el.disabled=false;el.textContent='Xoá vĩnh viễn';toast(err&&/password|credential/.test(err.code||'')?'Mật khẩu không đúng':'Chưa xoá được: '+(err.code||err.message||err))}}
+  else{try{localStorage.clear()}catch{}location.hash='';location.reload()}}});
+
 
 /* ---------- bản thật ---------- */
-function acctCard(){const v=HMC.verified();return`<div class="wrap"><h2>Tài khoản đăng nhập</h2><div class="card" style="display:flex;flex-direction:column;gap:10px"><div><div class="sm muted">Email</div><b>${esc(HMC.email())}</b>${v?'':'<div class="sm" style="color:var(--od);margin-top:4px">Chưa xác nhận email. Mở hộp thư (kể cả Spam) và bấm link HOMei gửi.</div>'}</div><div class="sm muted">${HMC.status()}</div><button type="button" class="btn l" onclick="HMC.resetPw(this)">Đổi mật khẩu (gửi link qua email)</button><button type="button" class="btn l" onclick="HMC.exportData()">Tải bản sao dữ liệu (.json)</button><button type="button" class="btn l" style="color:var(--red)" data-hm-out onclick="HMC.logout()">Đăng xuất</button></div></div>`}
+function acctCard(){const v=HMC.verified();return`<div class="wrap"><h2>Tài khoản đăng nhập</h2><div class="card" style="display:flex;flex-direction:column;gap:10px"><div><div class="sm muted">Email</div><b>${esc(HMC.email())}</b>${v?'':'<div class="sm" style="color:var(--od);margin-top:4px">Chưa xác nhận email. Mở hộp thư (kể cả Spam) và bấm link HOMei gửi.</div>'}</div><div class="sm muted">${HMC.status()}</div>${HMC.hasPw()?'<button type="button" class="btn l" onclick="HMC.resetPw(this)">Đổi mật khẩu (gửi link qua email)</button>':'<div class="sm muted">Đăng nhập bằng Google</div>'}<button type="button" class="btn l" onclick="HMC.exportData()">Tải bản sao dữ liệu (.json)</button><button type="button" class="btn l" style="color:var(--red)" data-hm-out onclick="HMC.logout()">Đăng xuất</button></div></div>`}
 V.cd=()=>hdr('Cộng đồng','')+`<div class="wrap"><div class="card"><div class="b" style="font-size:16px">Cộng đồng giáo viên sắp mở</div><div class="sm" style="margin-top:6px;line-height:1.5">Nơi các thầy hỏi đáp, tìm chỗ sửa xe, so giá, đi nhờ chuyến… Chỉ giáo viên đã xác thực thẻ mới vào được. Ban quản trị sẽ báo khi mở.</div><div class="sm muted" style="margin-top:8px">Trong lúc chờ, cứ dùng các mục quản lý học viên, xe, lịch, tiền như bình thường.</div></div></div>`;
 Object.keys(V).filter(k=>/^ad[A-Z]/.test(k)).forEach(k=>{V[k]=V.cd});
 cdTodo=()=>[];

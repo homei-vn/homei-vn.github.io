@@ -38,7 +38,7 @@ C.find=async function(code){if(!C.ready)await C.wake();const c=norm(code);if(!c)
  const tries=c.startsWith('GV')?[['cg_gv',fmt('GV',c)]]:c.startsWith('HV')?[['cg_hv',fmt('HV',c)]]:c.startsWith('M')?[['cg_inv',fmt('M',c)]]:[['cg_gv',fmt('GV','GV'+c)],['cg_inv',fmt('M','M'+c)]];
  for(const [col,id] of tries){let d;try{d=await db.doc(col+'/'+id).get()}catch(e){if(e&&e.code==='permission-denied')continue;throw e}if(!d.exists)continue;const x=d.data();
   if(col==='cg_gv')gvPut(x.uid,{code:d.id,name:x.name,phone:x.phone});
-  if(col==='cg_hv')hvPut(x.uid,{code:d.id,name:x.name,phone:x.phone});
+  if(col==='cg_hv')hvPut(x.uid,{code:d.id});/* mã học viên chỉ cho biết có học viên đó, tên và số điện thoại chỉ có sau khi học viên đồng ý */
   if(col==='cg_inv')upsert(G.inv,invFrom(d),'code');
   return d.id}
  return null};
@@ -53,7 +53,7 @@ C.gvOf=id=>G.gv[id]||null;
 /* ---------- học viên ---------- */
 C.hvEnsure=function(sid,name,phone){sid=me;let h=G.hv[sid];
  if(!h||!h.code){const code='HV-'+rnd(6);h=hvPut(sid,{code});try{localStorage.setItem('ontap_hvcode_'+sid,code)}catch(e){}}
- h.name=name;h.phone=phone;W(db.doc('cg_hv/'+h.code).set({uid:sid,name:name||'',phone:phone||''}));
+ h.name=name;h.phone=phone;W(db.doc('cg_hv/'+h.code).set({uid:sid}));
  const L=G.link[sid];if(L)W(db.doc('cg_link/'+sid).update({hv:{name,phone,code:h.code}}));
  return Object.assign({},h)};
 C.hvByCode=code=>{const c=norm(code);return Object.values(G.hv).find(h=>norm(h.code)===c)||null};
@@ -68,7 +68,7 @@ C.reqCancel=function(id){const r=G.req.find(x=>x.id===id);if(r&&r.st==='cho'){r.
 /* ---------- chiều 2: giáo viên thêm bằng mã học viên ---------- */
 C.request=function(gvId,sid,hvLocal){G.req.forEach(r=>{if(r.gvId===gvId&&r.hvLocal===hvLocal&&r.st==='cho'){r.st='huy';W(db.doc('cg_req/'+r.id).update({st:'huy'}))}});
  const id='r'+rnd(10).toLowerCase(),g=G.gv[gvId]||{},h=G.hv[sid]||{};const r={id,gvId,sid,hvLocal,at:Date.now(),st:'cho',_local:1};G.req.push(r);
- W(db.doc('cg_req/'+id).set({gvUid:gvId,sid,hvLocal,at:r.at,st:'cho',gvName:g.name||'',gvPhone:g.phone||'',hv:{name:h.name||'',phone:h.phone||'',code:h.code||''}}));bump();return Object.assign({},r)};
+ W(db.doc('cg_req/'+id).set({gvUid:gvId,sid,hvLocal,at:r.at,st:'cho',gvName:g.name||'',gvPhone:g.phone||'',hv:{code:h.code||''}}));bump();return Object.assign({},r)};
 C.reqsFor=sid=>G.req.filter(r=>r.sid===sid&&r.st==='cho');
 /* ---------- học viên đồng ý / từ chối / huỷ ---------- */
 C.accept=function(o){const sid=me,h=G.hv[sid]||{},g=G.gv[o.gvId]||{},at=Date.now();

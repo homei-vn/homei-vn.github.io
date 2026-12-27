@@ -47,6 +47,7 @@ function draw(){
  const t=new URLSearchParams(location.search).get('t');
  const h=D&&t&&(D.hv||[]).find(x=>x.tok===t);
  const app=document.getElementById('app');
+ if(h&&((!window.SD&&D.shareOn!==true)||(h.tokExp&&Date.now()>h.tokExp))){app.innerHTML=`<div class="top"><h1>Link đã hết hạn</h1><div class="sm">Link này đã hết hạn hoặc thầy/cô đã tắt trang học viên.</div></div><div class="wrap"><p class="muted">Hỏi lại thầy/cô link mới nhé.</p></div>`;return}
  if(!h){app.innerHTML=`<div class="top"><h1>Không mở được</h1><div class="sm">Link này không đúng hoặc đã được thầy/cô đổi.</div></div><div class="wrap"><p class="muted">Hỏi lại thầy/cô link mới nhé.</p></div>`;return}
  const me=D.me||{},xe=id=>(D.xe||[]).find(x=>x.id===id),tpOf=id=>(D.tp||[]).find(x=>x.id===id),tp=h.gv&&tpOf(h.gv);
  const tg=TGT[h.hang]||TGT.B2,km=+h.dat||0,pk=Math.min(100,km/tg[0]*100),gm=h.datM,pg=gm!=null?Math.min(100,gm/(tg[1]*60)*100):null;

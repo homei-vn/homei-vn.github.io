@@ -16,7 +16,7 @@
 .wrap{padding:14px 16px 0}h2{font-size:15px;margin:6px 2px 8px}
 .card{background:#fff;border-radius:16px;padding:14px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .row{display:flex;align-items:center;gap:10px}.sb{justify-content:space-between}.sm{font-size:13px}.muted{color:var(--mut)}
-.st{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.st div{background:#fff;border-radius:14px;padding:10px}.st b{display:block;font-size:22px}
+.st{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.st div{background:#fff;border-radius:14px;padding:10px}.st b{display:block;font-size:22px}
 .li{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);cursor:pointer}.li:last-child{border-bottom:0}
 .tag{font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:#EEF0F5;color:#3A4A6B;white-space:nowrap}
 .tag.r{background:#FCEBEB;color:var(--red)}.tag.g{background:#E7F4EC;color:var(--ok)}
@@ -35,7 +35,7 @@ input,textarea{width:100%;font:inherit;font-size:16px;padding:11px;border:1px so
 'use strict';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=s=>document.querySelector(s),app=$('#app');
-const ms=v=>v&&v.toMillis?v.toMillis():+v||0;
+const ms=v=>v&&v.toMillis?v.toMillis():typeof v==='string'?Date.parse(v+'T12:00:00'):+v||0;
 const dt=v=>{const t=ms(v);return t?new Date(t).toLocaleDateString('vi-VN'):'–'};
 const ago=v=>{const t=ms(v);if(!t)return'chưa dùng';const m=(Date.now()-t)/6e4;return m<2?'vừa xong':m<60?Math.round(m)+' phút trước':m<1440?Math.round(m/60)+' giờ trước':Math.round(m/1440)+' ngày trước'};
 firebase.initializeApp({apiKey:"AIzaSyCmwUuU8lltzJ-peszYsOtQ5v8nF1BGGpw",authDomain:"homei-12.firebaseapp.com",projectId:"homei-12",storageBucket:"homei-12.firebasestorage.app",messagingSenderId:"53939645811",appId:"1:53939645811:web:31d8c59db52f8b108ea906"});
@@ -44,25 +44,25 @@ let ME=null,USERS=[],LOG=[],TAB='tk',Q='',SEL=null;
 function hdrA(sub){return`<div class="top"><div class="sm">HOMei · Quản trị</div><h1>${sub}</h1>${ME?`<div class="tabs">${[['tk','Tài khoản'],['cd','Cộng đồng'],['log','Nhật ký']].map(([k,l])=>`<button data-t="${k}" class="${TAB===k?'on':''}">${l}</button>`).join('')}</div>`:''}</div>`}
 function login(msg){app.innerHTML=hdrA('Đăng nhập')+`<div class="wrap"><div class="card"><form id="lf"><label class="sm muted">Email quản trị</label><input name="email" type="email" autocomplete="username" autocapitalize="off" required><label class="sm muted" style="display:block;margin-top:10px">Mật khẩu</label><input name="pw" type="password" autocomplete="current-password" required><div class="e">${esc(msg||'')}</div><button class="btn full">Đăng nhập</button></form></div><p class="sm muted" style="text-align:center">Chỉ tài khoản quản trị đã xác nhận email mới vào được.</p></div>`;
  $('#lf').onsubmit=async e=>{e.preventDefault();const o=Object.fromEntries(new FormData(e.target));try{await auth.signInWithEmailAndPassword(o.email.trim(),o.pw)}catch(err){login(/credential|password|not-found/.test(err.code)?'Email hoặc mật khẩu không đúng.':err.code==='auth/too-many-requests'?'Thử sai nhiều lần, đợi vài phút.':'Lỗi: '+err.message)}}}
-async function loadAll(){const qs=await db.collection('users').orderBy('seen','desc').limit(1000).get();USERS=qs.docs.map(d=>Object.assign({id:d.id},d.data()));
+async function loadAll(){const qs=await db.collection('users').orderBy('created','desc').limit(1000).get();USERS=qs.docs.map(d=>Object.assign({id:d.id},d.data()));
  try{const ls=await db.collection('admlog').orderBy('at','desc').limit(100).get();LOG=ls.docs.map(d=>d.data())}catch{LOG=[]}}
 auth.onAuthStateChanged(async u=>{if(!u){ME=null;login();return}ME=u;app.innerHTML=hdrA('Đang tải…');
  try{await loadAll();draw()}catch(e){ME=null;app.innerHTML=hdrA('Không có quyền')+`<div class="wrap"><div class="card"><b>${esc(u.email)}</b> chưa có quyền quản trị.${u.emailVerified?'':'<div class="sm" style="margin-top:6px">Email này <b>chưa được xác nhận</b>. Mở hộp thư, bấm link xác nhận của HOMei rồi tải lại trang.</div>'}<div class="sm muted" style="margin-top:6px">Mã lỗi: ${esc(e.code||e.message)}</div><button class="btn l full" data-out>Đăng xuất</button></div></div>`}});
 function draw(){if(SEL)return detail();const now=Date.now(),wk=now-7*864e5;
  if(TAB==='log'){app.innerHTML=hdrA('Nhật ký quản trị')+`<div class="wrap"><div class="card" style="padding:2px 14px">${LOG.map(l=>`<div class="li" style="cursor:default"><div style="flex:1"><b>${esc(l.act)}</b> · ${esc(l.target)}<div class="sm muted">${esc(l.note||'')}${l.note?' · ':''}${new Date(l.at).toLocaleString('vi-VN')} · ${esc(l.by)}</div></div></div>`).join('')||'<div class="empty">Chưa có thao tác nào.</div>'}</div><p class="sm muted">Nhật ký chỉ được thêm, không sửa, không xoá.</p></div>`;return}
  if(TAB==='cd'){app.innerHTML=hdrA('Cộng đồng')+`<div class="wrap"><div class="card"><b>Cộng đồng chưa mở</b><div class="sm" style="margin-top:6px;line-height:1.5">Khi bật cộng đồng, mục này có: duyệt thẻ giáo viên, hàng chờ báo cáo, gỡ bài theo yêu cầu cơ quan chức năng và chỉnh ngưỡng điểm ẩn. Các thầy hiện thấy thông báo “Cộng đồng sắp mở”.</div></div></div>`;return}
- const q=Q.trim().toLowerCase(),L=USERS.filter(u=>!q||[u.name,u.email,u.phone].join(' ').toLowerCase().includes(q));
- const S=[['Tài khoản',USERS.length],['Dùng 7 ngày',USERS.filter(u=>ms(u.seen)>wk).length],['Mới 7 ngày',USERS.filter(u=>ms(u.created)>wk).length],['Học viên',USERS.reduce((a,u)=>a+(u.nHv||0),0)],['Xe',USERS.reduce((a,u)=>a+(u.nXe||0),0)],['Đang khoá',USERS.filter(u=>u.locked).length]];
+ const q=Q.trim().toLowerCase(),L=USERS.filter(u=>!q||[u.name,u.email].join(' ').toLowerCase().includes(q));
+ const S=[['Tài khoản',USERS.length],['Dùng trong 7 ngày',USERS.filter(u=>ms(u.seen)>wk).length],['Mới 7 ngày',USERS.filter(u=>ms(u.created)>wk).length],['Đang khoá',USERS.filter(u=>u.locked).length]];
  app.innerHTML=hdrA('Tài khoản giáo viên')+`<div class="wrap"><div class="st">${S.map(([l,v])=>`<div><b>${v}</b><span class="sm muted">${l}</span></div>`).join('')}</div></div>
- <div class="wrap"><input id="q" placeholder="Tìm tên, email, số điện thoại" value="${esc(Q)}"></div>
- <div class="wrap"><div class="card" style="padding:2px 14px">${L.map(u=>`<div class="li" data-u="${u.id}"><div style="flex:1;min-width:0"><b>${esc(u.name||'(chưa có tên)')}</b><div class="sm muted" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email||'')} · ${esc(u.phone||'')}</div><div class="sm muted">${u.nHv||0} học viên · ${u.nXe||0} xe · dùng ${ago(u.seen)}</div></div>${u.locked?'<span class="tag r">Khoá</span>':ms(u.seen)>wk?'<span class="tag g">Hoạt động</span>':''}</div>`).join('')||'<div class="empty">Không có tài khoản.</div>'}</div>
- <p class="sm muted">Quản trị chỉ xem thông tin chung. Học viên, tiền, lịch của từng thầy là dữ liệu riêng, quản trị không đọc được.</p>
+ <div class="wrap"><input id="q" placeholder="Tìm tên, email" value="${esc(Q)}"></div>
+ <div class="wrap"><div class="card" style="padding:2px 14px">${L.map(u=>`<div class="li" data-u="${u.id}"><div style="flex:1;min-width:0"><b>${esc(u.name||'(chưa có tên)')}</b><div class="sm muted" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email||'')}</div></div>${u.locked?'<span class="tag r">Khoá</span>':''}</div>`).join('')||'<div class="empty">Không có tài khoản.</div>'}</div>
+ <p class="sm muted">Trang quản trị chỉ có tên, email và trạng thái tài khoản. Không có số điện thoại, giờ dùng app hay số học viên của từng thầy.</p>
  <button class="btn l full" data-reload>Tải lại</button><button class="btn l full" data-out>Đăng xuất (${esc(ME.email)})</button></div>`;
  const qi=$('#q');qi.oninput=()=>{Q=qi.value;const p=qi.selectionStart;draw();const n=$('#q');n.focus();try{n.setSelectionRange(p,p)}catch{}}}
 function detail(){const u=USERS.find(x=>x.id===SEL);if(!u){SEL=null;return draw()}
  app.innerHTML=hdrA(esc(u.name||'Tài khoản'))+`<div class="wrap"><button class="btn l" data-back>‹ Danh sách</button></div><div class="wrap"><div class="card">
- ${[['Email',u.email],['Điện thoại',u.phone],['Tạo ngày',dt(u.created)],['Dùng gần nhất',ago(u.seen)],['Học viên',u.nHv||0],['Xe',u.nXe||0],['Ca dạy đã ghi',u.nCa||0],['Dung lượng',Math.round((u.bytes||0)/1024)+' KB'],['Mã tài khoản',u.id]].map(([l,v])=>`<div class="row sb" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="muted sm">${l}</span><b style="text-align:right;word-break:break-all">${esc(v)}</b></div>`).join('')}
- ${u.phone?`<div class="row" style="margin-top:12px"><a class="btn l" style="flex:1;text-align:center;text-decoration:none" href="tel:${esc(String(u.phone).replace(/\s/g,''))}">Gọi</a><a class="btn l" style="flex:1;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://zalo.me/${esc(String(u.phone).replace(/\D/g,''))}">Zalo</a></div>`:''}</div></div>
+ ${[['Email',u.email],['Tạo ngày',dt(u.created)],['Mã tài khoản',u.id]].map(([l,v])=>`<div class="row sb" style="padding:5px 0;border-bottom:1px solid var(--line)"><span class="muted sm">${l}</span><b style="text-align:right;word-break:break-all">${esc(v)}</b></div>`).join('')}
+ </div></div>
  <div class="wrap"><h2>${u.locked?'Đang khoá':'Khoá tài khoản'}</h2><div class="card">${u.locked?`<div class="sm">Lý do: <b>${esc(u.lockNote||'')}</b><br>Từ ${dt(u.lockAt)}</div><button class="btn full" data-unlock>Mở khoá</button>`:`<div class="sm muted">Thầy bị khoá sẽ không mở được app, dữ liệu vẫn giữ nguyên. Lý do hiện cho thầy đó xem.</div><textarea id="why" rows="3" style="margin-top:8px" placeholder="VD: Đăng tin quảng cáo, lừa đảo"></textarea><button class="btn r full" data-lock>Khoá tài khoản</button>`}<div class="e" id="er"></div></div></div>`}
 async function log(act,u,note){try{await db.collection('admlog').add({at:Date.now(),by:ME.email,act,target:(u.name||'')+' <'+(u.email||u.id)+'>',uid:u.id,note:note||''})}catch{}}
 app.addEventListener('click',async e=>{const t=e.target.closest('[data-t],[data-u],[data-back],[data-out],[data-reload],[data-lock],[data-unlock]');if(!t)return;
