@@ -577,14 +577,14 @@ function openInvite(){
   let m=null,gq=null;try{const q=new URLSearchParams(location.search);m=q.get("moi");gq=q.get("gv")}catch(e){}
   if(gq&&!m&&CG){try{history.replaceState(null,"",location.pathname)}catch(e){}V={v:"conn",wait:1};
     cgFind(gq).then(()=>{const g=CG.gvByCode(gq);V=g?{v:"conn",offer:{gvId:g.id,src:"code",ref:null}}:{v:"conn",msg:"Không tìm thấy mã giáo viên này. Hỏi lại thầy/cô mã mới."};render()},
-    ()=>{V={v:"conn",msg:"Chưa kết nối được máy chủ. Kiểm tra mạng rồi quét lại mã."};render()});return}
+    e=>{V={v:"conn",msg:"Chưa kết nối được máy chủ. Kiểm tra mạng rồi quét lại mã."+((e&&(e.code||e.message))?" (mã lỗi: "+String(e.code||e.message)+")":"")};render()});return}
   if(!m||!CG)return;
   try{history.replaceState(null,"",location.pathname)}catch(e){}
   V={v:"conn",wait:1};
   cgFind(m).then(()=>{const i=CG.invByCode(m);
   if(i&&i.st==="cho")V={v:"conn",offer:{gvId:i.gvId,src:"inv",ref:i.code,hvLocal:i.hvLocal,name:i.name,phone:i.phone}};
   else V={v:"conn",msg:"Lời mời này đã được dùng hoặc đã bị huỷ. Bạn có thể nhập mã giáo viên ở dưới."};render()},
-  ()=>{V={v:"conn",msg:"Chưa kết nối được máy chủ. Kiểm tra mạng rồi mở lại link mời."};render()});
+  e=>{V={v:"conn",msg:"Chưa kết nối được máy chủ. Kiểm tra mạng rồi mở lại link mời."+((e&&(e.code||e.message))?" (mã lỗi: "+String(e.code||e.message)+")":"")};render()});
 }
 function connCard(){
   if(!CG)return "";
