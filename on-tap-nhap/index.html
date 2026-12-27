@@ -552,7 +552,7 @@ function tip(){
 /* ===== Kết nối giáo viên (qua cổng HOMei) ===== */
 const CG=window.CONG||null;
 const cgFind=c=>Promise.race([CG.find(c),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),15000))]);
-if(CG&&CG.cloud&&(S.me||/[?&](moi|gv)=/.test(location.search)))CG.wake().catch(()=>{});
+if(CG&&CG.cloud&&(S.me||/[?&#](moi|gv)=/.test(location.search+location.hash)||(()=>{try{return!!localStorage.getItem("ontap_moi_cho")}catch(e){return false}})()))CG.wake().catch(()=>{});
 function setA(q,v){S.ans[k(q)]=v;S.at=S.at||{};S.at[k(q)]=Date.now()}
 const fdt=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,"0")+"/"+String(d.getMonth()+1).padStart(2,"0")+"/"+d.getFullYear()};
 function summ(){/*slim*/
@@ -573,8 +573,14 @@ function syncUp(){
   if(!S.link||S.link.gvId!==L.gvId||S.link.at!==L.at){S.link={gvId:L.gvId,at:L.at,share:L.share};try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
   CG.push(S.me.sid,summ());
 }
+const PK="ontap_moi_cho";
+function pendSet(o){try{o?localStorage.setItem(PK,JSON.stringify(Object.assign(o,{t:Date.now()}))):localStorage.removeItem(PK)}catch(e){}}
 function openInvite(){
-  let m=null,gq=null;try{const q=new URLSearchParams(location.search);m=q.get("moi");gq=q.get("gv")}catch(e){}
+  let m=null,gq=null;try{const q=new URLSearchParams(location.search||"");m=q.get("moi");gq=q.get("gv");
+    if(!m&&!gq){const h=new URLSearchParams((location.hash||"").slice(1));m=h.get("moi");gq=h.get("gv")}}catch(e){}
+  /* Zalo/Messenger hay tải lại trang ngay sau khi mở: nhớ lời mời đang dở để tải lại vẫn tiếp tục */
+  if(m||gq)pendSet({moi:m,gv:gq});
+  else{try{const p=JSON.parse(localStorage.getItem(PK)||"null");if(p&&Date.now()-p.t<30*60e3){m=p.moi;gq=p.gv}else pendSet(null)}catch(e){}}
   if(gq&&!m&&CG){try{history.replaceState(null,"",location.pathname)}catch(e){}V={v:"conn",wait:1};
     cgFind(gq).then(()=>{const g=CG.gvByCode(gq);V=g?{v:"conn",offer:{gvId:g.id,src:"code",ref:null}}:{v:"conn",msg:"Không tìm thấy mã giáo viên này. Hỏi lại thầy/cô mã mới."};render()},
     e=>{V={v:"conn",msg:"Chưa kết nối được máy chủ. Kiểm tra mạng rồi quét lại mã."+((e&&(e.code||e.message))?" (mã lỗi: "+String(e.code||e.message)+")":"")};render()});return}
@@ -583,7 +589,7 @@ function openInvite(){
   V={v:"conn",wait:1};
   cgFind(m).then(()=>{const i=CG.invByCode(m);
   if(i&&i.st==="cho")V={v:"conn",offer:{gvId:i.gvId,src:"inv",ref:i.code,hvLocal:i.hvLocal,name:i.name,phone:i.phone}};
-  else V={v:"conn",msg:"Lời mời này đã được dùng hoặc đã bị huỷ. Bạn có thể nhập mã giáo viên ở dưới."};render()},
+  else{pendSet(null);V={v:"conn",msg:"Lời mời này đã được dùng hoặc đã bị huỷ. Bạn có thể nhập mã giáo viên ở dưới."}}render()},
   e=>{V={v:"conn",msg:"Chưa kết nối được máy chủ. Kiểm tra mạng rồi mở lại link mời."+((e&&(e.code||e.message))?" (mã lỗi: "+String(e.code||e.message)+")":"")};render()});
 }
 function connCard(){
@@ -651,9 +657,9 @@ function cg(a,t){
   if(a==="share"){if(!S.me){o.name=document.getElementById("mn")?.value;o.phone=document.getElementById("mp")?.value}o.share=t.dataset.v==="1";const y=window.scrollY;render();window.scrollTo(0,y);return}
   if(a==="yes"){if(!o||o.share===undefined)return;
     if(!S.me)setMe(o.name||"",o.phone||"");
-    const L=CG.accept({sid:S.me.sid,gvId:o.gvId,hvLocal:o.hvLocal||null,share:o.share,src:o.src,ref:o.ref});
+    pendSet(null);const L=CG.accept({sid:S.me.sid,gvId:o.gvId,hvLocal:o.hvLocal||null,share:o.share,src:o.src,ref:o.ref});
     S.link={gvId:L.gvId,at:L.at,share:L.share};const g=CG.gvOf(o.gvId);V={v:"conn",msg:"Đã kết nối với "+(g?.name||"giáo viên")+"."};save();render();return}
-  if(a==="no"){const ref=t.dataset.ref;if(ref){CG.decline("req",ref)}else if(o&&o.src!=="code")CG.decline(o.src,o.ref);V={v:"conn",msg:ref||o?.src!=="code"?"Đã từ chối.":""};render();return}
+  if(a==="no"){pendSet(null);const ref=t.dataset.ref;if(ref){CG.decline("req",ref)}else if(o&&o.src!=="code")CG.decline(o.src,o.ref);V={v:"conn",msg:ref||o?.src!=="code"?"Đã từ chối.":""};render();return}
   if(a==="back"){V={v:"conn"};render();return}
   if(a==="unlink"){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="Bấm lần nữa để huỷ kết nối";return}
     CG.unlink(S.me.sid);S.link=null;V={v:"conn",msg:"Đã huỷ kết nối. Giáo viên không còn xem được tiến độ của bạn."};save();render();return}
