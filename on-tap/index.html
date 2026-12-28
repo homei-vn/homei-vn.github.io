@@ -2,7 +2,7 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Ôn tập 600 câu</title>
 <meta name="description" content="Ôn tập 600 câu lý thuyết sát hạch lái xe hạng A1, A, B, C1. Học theo nguyên lý, luyện theo chương, thi thử đúng cấu trúc đề, chú ý câu điểm liệt. Dùng tốt trên điện thoại.">
 <meta name="theme-color" content="#16181b">
@@ -40,6 +40,79 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .meo .mtl{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 2px;font-size:15px;color:var(--ink)}
 .meo .mtl:last-child{border-bottom:0}
 .meo .mg{scroll-margin-top:10px}
+.xm{position:fixed;inset:0;top:var(--xt,0px);z-index:40;background:var(--bg);display:flex;justify-content:center}
+.xin{width:100%;max-width:760px;display:flex;flex-direction:column;height:100%;padding-top:env(safe-area-inset-top);box-sizing:border-box}
+.xhd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;flex:none;position:relative}
+.xhd>b{flex:1;text-align:center;font-size:17px}
+.xic{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);font-size:26px;line-height:1;color:var(--ink);flex:none;display:grid;place-items:center}
+.xic:disabled{opacity:.3}
+.xpill{min-width:64px;text-align:center;padding:8px 12px;border-radius:22px;background:var(--card);color:var(--blue);font-weight:700}
+.xhd .tmw{position:relative}.xhd .timer{font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.xsub{padding:10px 18px;border-radius:22px;min-height:0}
+.xnums{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:5px;padding:2px 12px 10px;flex:none;border-bottom:1px solid var(--line)}
+.xnums button{position:relative;height:30px;border-radius:7px;border:1.5px solid var(--line);background:var(--bg);font-size:12.5px;font-weight:600;color:var(--mute);padding:0}
+.xnums button.a{border-color:var(--blue);color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,var(--bg))}
+.xnums button.ok{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.xnums button.ng{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.xnums button.cur{outline:2.5px solid var(--blue);outline-offset:1px;color:var(--ink)}
+.xnums button.lt::after,.xgrid button.lt::after{content:"★";position:absolute;top:-8px;right:-4px;color:var(--red);font-size:12px}
+.xvp{flex:1;overflow:hidden;position:relative;touch-action:pan-y}
+.xtr{display:flex;height:100%;will-change:transform}
+.xs{flex:0 0 100%;height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:24px;box-sizing:border-box}
+.xq{font-weight:600;font-size:17px;line-height:1.45;padding:14px 16px 6px}
+.xs .qimg{margin:8px 16px}
+.xo{display:flex;gap:14px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:15px 16px;font-size:16px;line-height:1.45;color:var(--ink)}
+.xo i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--mute);margin-top:1px;box-sizing:border-box}
+.xo.sel{background:color-mix(in srgb,var(--blue) 8%,var(--bg))}.xo.sel i{border:7px solid var(--blue)}
+.xo.right{background:color-mix(in srgb,var(--ok) 13%,var(--bg))}.xo.right i{border-color:var(--ok);background:var(--ok)}
+.xo.wrong{background:color-mix(in srgb,var(--red) 11%,var(--bg))}.xo.wrong i{border-color:var(--red);background:var(--red)}
+.xo:disabled{opacity:1;color:var(--ink)}
+.xft{flex:none;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--bg)}
+.xnav{display:flex;align-items:center;justify-content:space-between}.xnav span{color:var(--mute);font-weight:600}
+.xsc{flex:1;overflow-y:auto;padding:4px 16px 24px}
+.xcap{font-size:13px;font-weight:700;color:var(--mute);letter-spacing:.4px;margin:14px 2px 8px}
+.xbox{background:var(--card);border-radius:16px;padding:0 16px}
+.xrow{display:flex;justify-content:space-between;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}.xrow:last-child{border:0}.xrow b{color:var(--blue)}
+.xmode{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px 16px;margin-top:10px;color:var(--ink)}
+.xmode span{flex:1}.xmode b{display:block;font-size:16.5px}.xmode small{color:var(--mute);font-size:14px}
+.xmode i{width:24px;height:24px;border-radius:50%;border:2px solid var(--mute);box-sizing:border-box;flex:none}
+.xmode.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}.xmode.on i{border:7px solid var(--blue)}
+.xgo{border-radius:28px;min-height:54px;font-weight:800;letter-spacing:.5px}
+.xsh{position:absolute;inset:0;z-index:5}
+.xbd{position:absolute;inset:0;border:0;padding:0;width:100%;background:rgba(0,0,0,.45);animation:xf .2s}
+.xpanel{position:absolute;left:0;right:0;bottom:0;max-width:760px;margin:0 auto;background:var(--bg);border-radius:20px 20px 0 0;padding:8px 20px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:xu .25s cubic-bezier(.2,.8,.2,1)}
+.xpanel h3{text-align:center;margin:8px 0 4px;font-size:20px}
+.xgrip{width:44px;height:5px;border-radius:3px;background:var(--line);margin:4px auto}
+.xdanger{background:color-mix(in srgb,var(--red) 10%,var(--bg))!important;color:var(--red)!important;border:0!important}
+@keyframes xu{from{transform:translateY(100%)}}@keyframes xf{from{opacity:0}}
+.xres{border:2px solid;border-radius:18px;padding:16px;margin-top:6px}
+.xres.fail{border-color:var(--red);background:color-mix(in srgb,var(--red) 7%,var(--bg))}.xres.pass{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 8%,var(--bg))}
+.xrt{display:flex;gap:12px;align-items:center;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.xbadge{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px;flex:none}
+.fail .xbadge{background:var(--red)}.pass .xbadge{background:var(--ok)}
+.xrt b{display:block;font-size:20px}.fail .xrt{color:var(--red)}.pass .xrt{color:var(--ok)}.xrt small{font-size:15px}
+.xrm{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.xrm small,.xrb small{color:var(--mute);font-size:14px;display:block}
+.xbig{font-size:46px;font-weight:800;line-height:1.1}.fail .xbig{color:var(--red)}.pass .xbig{color:var(--ok)}.xbig span{font-size:22px;color:var(--mute)}
+.xrb{display:flex;gap:12px;padding-top:12px}.xrb>div{flex:1}.xrb b{font-size:20px;font-variant-numeric:tabular-nums}
+.xchips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0 10px}
+.xchip{border:1.5px solid var(--line);background:var(--bg);border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;color:var(--ink)}
+.xchip b{font-size:18px}.xchip span{font-size:13px;color:var(--mute)}
+.xchip.ok b{color:var(--ok)}.xchip.ng b{color:var(--red)}.xchip.on{border-color:var(--blue);background:color-mix(in srgb,var(--blue) 9%,var(--bg))}
+.xgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;border:1px solid var(--line);border-radius:16px;padding:14px}
+.xgrid button{position:relative;aspect-ratio:1;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);font-size:18px;font-weight:600;color:var(--mute)}
+.xgrid button.ok{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 13%,var(--bg))}
+.xgrid button.ng{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 9%,var(--bg))}
+.dstrip{display:flex;gap:6px;overflow-x:auto;padding:2px 12px 10px;flex:none;border-bottom:1px solid var(--line);scrollbar-width:none}
+.dstrip::-webkit-scrollbar{display:none}
+.dstrip button{flex:0 0 36px;height:34px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);font-size:13px;font-weight:600;color:var(--mute);padding:0}
+.dstrip button.ok{border-color:var(--ok);color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.dstrip button.ng{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 10%,var(--bg))}
+.dstrip button.cur{outline:2.5px solid var(--blue);outline-offset:-1px;color:var(--ink)}
+.djump{display:flex;align-items:center;gap:6px;color:var(--mute);font-weight:600}
+.djump input{width:64px;font:inherit;font-size:16px;text-align:center;padding:8px 6px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+input,select,textarea{font-size:16px}
 </style>
 </head>
 <body>
@@ -244,7 +317,7 @@ function markSel(p,j){document.querySelectorAll(`[data-${p}]`).forEach(b=>b.clas
 function centerStrip(){const st=document.getElementById("strip"),c=st?.querySelector(".cur");if(c)st.scrollLeft=c.offsetLeft-st.offsetLeft-st.clientWidth/2+c.offsetWidth/2}
 function keepCur(){if(V.v==="exam"&&V.E&&!V.E.done){const{sel,...c}=V.E;S.cur=c;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}}
 function finCur(){const c=S.cur;if(!c||Date.now()<c.end)return;const h=S.hang,v=V;S.hang=c.hang||h;V={v:"exam",E:c};submit();S.note=`Đề làm dở (${c.set!=null?"Đề "+(c.set+1):"đề ngẫu nhiên"}, hạng ${S.hang}) đã hết giờ nên được tự động nộp: ${c.sc}/${c.qs.length} câu, ${c.pass?"đạt":"không đạt"}.`;S.hang=h;V=v;save()}
-function render(){keepCur();document.getElementById("top").hidden=V.v!=="intro";app.innerHTML=nav()+{intro,diag,result,plan:planV,lesson,look,lock,home,sets,exam,drill,chap,sign,tip,conn,hist,hist1}[V.v]();window.scrollTo(0,0);centerStrip();try{if(V.v==="exam"&&V.E&&!V.E.done)preload(V.E.qs);else if(V.v==="drill"&&V.L&&V.L.length)preload(V.L.slice(Math.max(0,V.i-2),V.i+6))}catch(e){}
+function render(){keepCur();document.getElementById("top").hidden=V.v!=="intro";const FS=V.v==="exam"||V.v==="pre"||(V.v==="drill"&&V.L&&V.L.length>0);document.documentElement.style.overflow=FS?"hidden":"";if(FS){const bn=document.querySelector('body>div[style*="sticky"]');document.documentElement.style.setProperty("--xt",(bn?bn.offsetHeight:0)+"px")}app.innerHTML=(FS?"":nav())+{pre,intro,diag,result,plan:planV,lesson,look,lock,home,sets,exam,drill,chap,sign,tip,conn,hist,hist1}[V.v]();window.scrollTo(0,0);centerStrip();try{if(V.v==="exam"&&V.E&&!V.E.done)preload(V.E.qs);else if(V.v==="drill"&&V.L&&V.L.length)preload(V.L.slice(Math.max(0,V.i-2),V.i+6))}catch(e){}
   if(V.v==="exam"&&!V.E.done&&!TM)TM=setInterval(tick,1000)}
 
 function intro(){
@@ -475,24 +548,8 @@ function sets(){
   <div class="qgrid" style="grid-template-columns:repeat(auto-fill,minmax(64px,1fr))">${Array.from({length:NSET},(_,i)=>{const x=b[i];return `<button data-set="${i}" class="${x?x.pass?"ok":"ng":""}" style="min-height:64px">Đề ${i+1}${x?`<br><small>${x.sc}/${EX[S.hang].n}</small>`:""}</button>`}).join("")}</div></div>`;
 }
 function fmt(ms){ms=Math.max(0,ms);const s=Math.round(ms/1000);return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")}
-function exam(){
-  const E=V.E;
-  if(E.done)return examRes();
-  const q=byN(E.qs[E.i]),sel=E.sel,saved=E.ans[q.n],last=E.i===E.qs.length-1,nd=Object.keys(E.ans).length;
-  return `<div class="stack" style="gap:10px">
-  <div class="lrow"><button class="back" data-exquit="1">← Tạm dừng</button><div class="tmw ${nagOn()?"nag":""}" id="tmw"><span class="timer" id="tm">${fmt(E.end-Date.now())}</span><span class="bub" role="status">Học cho nghiêm chỉnh, tôi đang nhìn trò đó! 👀</span></div></div>
-  <div class="qgrid strip" id="strip">${E.qs.map((n,i)=>`<button data-exgo="${i}" class="${n in E.ans?"a":""} ${i===E.i?"cur":""}" aria-label="Câu ${i+1}">${i+1}</button>`).join("")}</div>
-  <div class="card" id="qc"><p class="note" style="margin:0">Câu ${E.i+1}/${E.qs.length}${saved!==undefined?` · đã chọn đáp án ${saved+1}`:""}</p>
-  ${qimg(q)}
-  <p style="font-weight:600;margin:8px 0 0">${esc(q.q)}</p>
-  ${q.o.map((o,j)=>`<button class="opt ${sel===j?"sel":""}" data-ex="${j}">${j+1}. ${esc(o)}</button>`).join("")}</div>
-  <button class="btn ghost full" data-exsub="1">Nộp bài (${nd}/${E.qs.length} câu đã chọn)</button>
-  <div class="dock"><button class="btn ghost" data-exgo="${Math.max(0,E.i-1)}" ${E.i?"":"disabled"}>← Câu trước</button>
-  <button class="btn" data-exok="1" ${sel===undefined?"disabled style='opacity:.45'":""}>${last?"Xác nhận":"Xác nhận →"}</button></div><div class="dockpad"></div>
-  </div>`;
-}
 function submit(){
-  const E=V.E;E.done=true;delete S.cur;S.wc=S.wc||{};
+  const E=V.E;E.done=true;E.doneAt=Math.min(Date.now(),E.end);V.rv=null;delete S.cur;S.wc=S.wc||{};
   E.qs.forEach(n=>{const q=byN(n),a=E.ans[n];if(a===undefined)return;setA(q,a===q.a);if(a!==q.a)S.wc[n]=(S.wc[n]||0)+1});
   E.qs.forEach(n=>{if(E.ans[n]===undefined)S.wc[n]=(S.wc[n]||0)+1});
   E.sc=E.qs.filter(n=>E.ans[n]===byN(n).a).length;
@@ -502,19 +559,89 @@ function submit(){
   if(E.set!=null){S.sets=S.sets||{};const b=S.sets[S.hang]=S.sets[S.hang]||{};const old=b[E.set];if(!old||E.sc>=old.sc)b[E.set]={sc:E.sc,pass:E.pass}}
   save();
 }
-function examRes(){
-  const E=V.E,cfg=EX[S.hang];
-  return `<div class="stack"><button class="back" data-go="home">← Ôn tập truyền thống</button>
-  <div class="card stack" style="border-left:6px solid ${E.pass?"var(--ok)":"var(--red)"}">
-    <p class="note" style="margin:0">${E.set!=null?"Đề "+(E.set+1):"Đề ngẫu nhiên"} · Hạng ${S.hang}</p>
-    <h2 style="color:${E.pass?"var(--ok)":"var(--red)"}">${E.pass?"ĐẠT":"KHÔNG ĐẠT"}</h2>
-    <p class="big" style="margin:0">${E.sc}/${E.qs.length} câu đúng</p>
-    <p style="margin:0">${[E.sc<cfg.pass?"Cần đúng từ "+cfg.pass+" câu.":"",!E.lietOk?"Sai câu điểm liệt (câu "+E.liet+")"+(E.sc>=cfg.pass?" nên không đạt dù đủ điểm.":"."):""].filter(Boolean).join(" ")||"Đủ điểm và đúng câu điểm liệt."}</p></div>
-  <div class="qgrid">${E.qs.map((n,i)=>`<button data-exrev="${i}" class="${E.ans[n]===byN(n).a?"ok":"ng"}">${i+1}</button>`).join("")}</div>
-  <div class="lrow"><button class="btn ghost" data-go="home">Về trang ôn tập</button><button class="btn" data-retry="1">Làm lại đề này</button></div>
-  <div id="rev">${E.qs.map(n=>qvR(byN(n),E.ans[n],n===E.liet)).join("")}</div>
-  </div>`;
+/* ===== Thi thử kiểu mới: màn hình riêng, vuốt mượt, không vẽ lại cả trang ===== */
+function pre(){
+  const cfg=EX[S.hang],md=S.exMode||"sau",t=V.set!=null?"Đề thi số "+(V.set+1):"Đề ngẫu nhiên hạng "+S.hang;
+  const row=(a,b)=>`<div class="xrow"><span>${a}</span><b>${b}</b></div>`;
+  const opt=(k,a,b)=>`<button class="xmode ${md===k?"on":""}" data-xmode="${k}"><span><b>${a}</b><small>${b}</small></span><i></i></button>`;
+  return `<div class="xm"><div class="xin"><div class="xhd"><button class="xic" data-go="${V.set!=null?"sets":"home"}" aria-label="Quay lại">‹</button><b>${t}</b><span style="width:44px"></span></div>
+  <div class="xsc"><div class="xcap">THÔNG TIN</div><div class="xbox">${row("Số lượng câu hỏi",cfg.n+" CÂU")+row("Thời gian làm bài",cfg.t+" PHÚT")+row("Điểm đạt tối thiểu",cfg.pass+" ĐIỂM")+row("Số câu điểm liệt (sai là trượt)","1 CÂU")}</div>
+  <div class="xcap">CHẾ ĐỘ CHẤM ĐIỂM</div>${opt("sau","Chấm điểm sau khi nộp bài","Giống bài thi sát hạch")+opt("ngay","Chấm điểm ngay khi chọn đáp án","Xem nhanh đúng sai từng câu")}</div>
+  <div class="xft"><button class="btn full xgo" data-xstart="1">BẮT ĐẦU THI</button></div></div></div>`;
 }
+const xImg=(q,load)=>q.img?`<div class="qimg ${q.c===6?"photo":""}"><img ${load?"src":"data-src"}="${q.img}" alt="Hình minh họa câu ${q.n}" decoding="async"></div>`:"";
+function xSlide(E,i,rev){const n=E.qs[i],q=byN(n),a=E.ans[n],show=rev||(E.mode==="ngay"&&a!==undefined),near=Math.abs(i-E.i)<=1;
+  return `<section class="xs" data-xi="${i}"><div class="xq">Câu ${i+1}: ${esc(q.q)}${n===E.liet?' <span class="tag red">Điểm liệt</span>':""}</div>${xImg(q,near)}
+  ${q.o.map((o,j)=>`<button class="xo ${a===j?"sel":""} ${show&&j===q.a?"right":""} ${show&&a===j&&j!==q.a?"wrong":""}" data-xo="${i},${j}" ${show?"disabled":""}><i></i><span>${j+1}. ${esc(o)}</span></button>`).join("")}
+  ${show&&a!==q.a?`<div class="fb no" style="margin:12px 16px">${a===undefined?"Bạn bỏ trống câu này. ":""}Đáp án đúng: <b>${q.a+1}</b>. Nguyên lý: ${pOf(q.p).core}</div>`:""}
+  ${show&&a===q.a?`<div class="fb" style="margin:12px 16px"><b>Đúng.</b> ${pOf(q.p).core}</div>`:""}</section>`}
+function xNum(E,i,rev){const n=E.qs[i],a=E.ans[n],q=byN(n);
+  const c=rev||(E.mode==="ngay"&&a!==undefined)?(a===q.a?"ok":a===undefined?"":"ng"):(a!==undefined?"a":"");
+  return `<button data-xg="${i}" class="${c} ${i===E.i?"cur":""} ${n===E.liet?"lt":""}">${i+1}</button>`}
+function exam(){
+  const E=V.E;
+  if(E.done&&V.rv==null)return examRes();
+  const rev=E.done,N=E.qs.length,nd=Object.keys(E.ans).length;
+  if(rev)E.i=V.rv;
+  return `<div class="xm"><div class="xin">
+  <div class="xhd">${rev?`<button class="xic" data-xback="1" aria-label="Về kết quả">‹</button><b>Xem lại bài thi</b><span style="width:44px"></span>`:
+   `<span class="xpill" id="xnd">${nd}/${N}</span><div class="tmw ${nagOn()?"nag":""}" id="tmw">⏱ <span class="timer" id="tm">${fmt(E.end-Date.now())}</span><span class="bub" role="status">Học cho nghiêm chỉnh, tôi đang nhìn trò đó! 👀</span></div><button class="btn xsub" data-xsheet="1">Nộp bài</button>`}</div>
+  <div class="xnums" id="xnums">${E.qs.map((_,i)=>xNum(E,i,rev)).join("")}</div>
+  <div class="xvp" id="xvp"><div class="xtr" id="xtr" style="transform:translateX(${-E.i*100}%)">${E.qs.map((_,i)=>xSlide(E,i,rev)).join("")}</div></div>
+  <div class="xft xnav"><button class="xic" data-xstep="-1" ${E.i?"":"disabled"} aria-label="Câu trước">‹</button><span id="xpos">Câu ${E.i+1}/${N}</span><button class="xic" data-xstep="1" ${E.i<N-1?"":"disabled"} aria-label="Câu sau">›</button></div>
+  </div><div class="xsh" id="xsh" hidden></div></div>`;
+}
+function xEl(){return{tr:document.getElementById("xtr"),vp:document.getElementById("xvp")}}
+function xGo(ni,anim=true){const E=V.E,N=E.qs.length;ni=Math.max(0,Math.min(N-1,ni));E.i=ni;if(E.done)V.rv=ni;
+  const {tr}=xEl();if(!tr)return;tr.style.transition=anim?"transform .28s cubic-bezier(.2,.8,.2,1)":"none";tr.style.transform=`translateX(${-ni*100}%)`;
+  document.querySelectorAll("#xnums button").forEach(b=>b.classList.toggle("cur",+b.dataset.xg===ni));
+  const p=document.getElementById("xpos");if(p)p.textContent=`Câu ${ni+1}/${N}`;
+  const pb=document.querySelector('[data-xstep="-1"]'),nb=document.querySelector('[data-xstep="1"]');if(pb)pb.disabled=!ni;if(nb)nb.disabled=ni>=N-1;
+  for(let k=ni-1;k<=ni+2;k++){const s=document.querySelector(`.xs[data-xi="${k}"] img[data-src]`);if(s){s.src=s.dataset.src;s.removeAttribute("data-src")}}
+  const cur=document.querySelector(`.xs[data-xi="${ni}"]`);if(cur)cur.scrollTop=0;
+  if(!E.done)keepCur()}
+function xPick(i,j){const E=V.E;if(E.done)return;const n=E.qs[i];if(E.mode==="ngay"&&E.ans[n]!==undefined)return;
+  E.ans[n]=j;keepCur();const s=document.querySelector(`.xs[data-xi="${i}"]`);
+  if(E.mode==="ngay"){s.outerHTML=xSlide(E,i,false)}else s.querySelectorAll(".xo").forEach(b=>b.classList.toggle("sel",+b.dataset.xo.split(",")[1]===j));
+  const nb=document.querySelector(`#xnums [data-xg="${i}"]`);if(nb)nb.outerHTML=xNum(E,i,false);
+  const c=document.getElementById("xnd");if(c)c.textContent=Object.keys(E.ans).length+"/"+E.qs.length}
+function xSheet(on){const sh=document.getElementById("xsh");if(!sh)return;if(!on){sh.hidden=true;sh.innerHTML="";return}
+  const E=V.E,left=E.qs.length-Object.keys(E.ans).length;
+  sh.innerHTML=`<button class="xbd" data-xs="cont" aria-label="Đóng"></button><div class="xpanel"><div class="xgrip"></div><h3>Kết thúc bài thi?</h3>${left?`<p class="note" style="text-align:center;margin:-4px 0 12px">Bạn còn <b>${left}</b> câu chưa làm.</p>`:`<p class="note" style="text-align:center;margin:-4px 0 12px">Bạn đã trả lời hết các câu hỏi.</p>`}
+  <button class="btn full" data-xs="sub">Nộp bài và chấm điểm</button><button class="btn ghost full" data-xs="save">Lưu tạm và thoát</button><button class="btn full xdanger" data-xs="drop">⚠ Không lưu và thoát</button><button class="btn ghost full" data-xs="cont">Tiếp tục làm bài</button></div>`;sh.hidden=false}
+function examRes(){
+  const E=V.E,cfg=EX[E.hang||S.hang],N=E.qs.length,f=V.rf||"all";
+  const st=i=>{const n=E.qs[i],a=E.ans[n];return a===undefined?"none":a===byN(n).a?"ok":"ng"};
+  const cnt={all:N,ok:0,ng:0,none:0};E.qs.forEach((_,i)=>cnt[st(i)]++);
+  const pct=Math.round(E.sc/N*100),used=E.start?Math.max(0,(E.doneAt||E.end)-E.start):null,left=E.doneAt?Math.max(0,E.end-E.doneAt):0;
+  const why=E.pass?"Đủ điểm và đúng câu điểm liệt":!E.lietOk?"Sai câu điểm liệt":"Chưa đủ "+cfg.pass+" câu đúng";
+  const col=E.pass?"var(--ok)":"var(--red)",R=46,C=2*Math.PI*R;
+  const chip=(k,a,ic)=>`<button class="xchip ${f===k?"on":""} ${k}" data-xf="${k}"><b>${cnt[k]} ${ic}</b><span>${a}</span></button>`;
+  const vis=E.qs.map((_,i)=>i).filter(i=>f==="all"||st(i)===f);
+  return `<div class="xm"><div class="xin"><div class="xhd"><button class="xic" data-go="${E.set!=null?"sets":"home"}" aria-label="Thoát">‹</button><b>Hạng ${E.hang||S.hang} · ${E.set!=null?"Đề "+(E.set+1):"Đề ngẫu nhiên"}</b><button class="xic" data-retry="1" aria-label="Làm lại">↻</button></div>
+  <div class="xsc">
+  <div class="xres ${E.pass?"pass":"fail"}"><div class="xrt"><span class="xbadge">${E.pass?"✓":"✕"}</span><div><b>Bạn ${E.pass?"ĐẠT":"KHÔNG ĐẠT"}</b><small>${why}</small></div></div>
+   <div class="xrm"><div><small>Điểm của bạn</small><div class="xbig">${E.sc}<span>/${N}</span></div><small>Điểm đạt là ${cfg.pass}/${N} câu</small></div>
+   <svg viewBox="0 0 110 110" width="110" height="110" aria-label="${pct}%"><circle cx="55" cy="55" r="${R}" fill="none" stroke="color-mix(in srgb,${col} 18%,transparent)" stroke-width="10"/><circle cx="55" cy="55" r="${R}" fill="none" stroke="${col}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${C*pct/100} ${C}" transform="rotate(-90 55 55)"/><text x="55" y="62" text-anchor="middle" font-size="22" font-weight="800" fill="${col}">${pct}%</text></svg></div>
+   <div class="xrb"><div><small>Thời gian làm bài</small><b>${used==null?"—":fmt(used)}</b></div><div><small>Thời gian còn lại</small><b>${fmt(left)}</b></div></div></div>
+  <div class="xchips">${chip("all","Tất cả","Σ")+chip("ok","Đúng","✓")+chip("ng","Sai","✕")+chip("none","Chưa làm","!")}</div>
+  <div class="xgrid">${vis.map(i=>`<button data-xr="${i}" class="${st(i)} ${E.qs[i]===E.liet?"lt":""}">${i+1}</button>`).join("")||'<p class="note">Không có câu nào.</p>'}
+  </div><p class="note" style="margin:8px 2px 0"><span style="color:var(--red)">★</span> Câu điểm liệt · bấm số câu để xem lại</p>
+  <div class="lrow" style="margin-top:14px"><button class="btn ghost" data-go="home">Về trang chủ</button><button class="btn" data-retry="1">Làm lại đề này</button></div></div></div></div>`;
+}
+/* kéo ngang theo ngón tay */
+let XD=null;
+app.addEventListener("touchstart",e=>{if(V.v!=="exam"||(V.E.done&&V.rv==null))return;const vp=e.target.closest("#xvp");if(!vp){XD=null;return}
+  const t=e.touches[0];XD={x:t.clientX,y:t.clientY,t:Date.now(),w:vp.clientWidth,lock:null}},{passive:true});
+app.addEventListener("touchmove",e=>{if(!XD)return;const t=e.touches[0],dx=t.clientX-XD.x,dy=t.clientY-XD.y;
+  if(XD.lock==null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;XD.lock=Math.abs(dx)>Math.abs(dy)?"x":"y"}
+  if(XD.lock!=="x")return;e.preventDefault();const E=V.E,N=E.qs.length;let d=dx;if((E.i===0&&dx>0)||(E.i===N-1&&dx<0))d=dx/3;
+  XD.dx=d;const {tr}=xEl();tr.style.transition="none";tr.style.transform=`translateX(calc(${-E.i*100}% + ${d}px))`},{passive:false});
+app.addEventListener("touchend",()=>{if(!XD)return;const D=XD;XD=null;if(D.lock!=="x"){return}
+  const dx=D.dx||0,v=Math.abs(dx)/Math.max(1,Date.now()-D.t),go=Math.abs(dx)>D.w*0.22||(v>0.45&&Math.abs(dx)>30);
+  xGo(V.E.i+(go?(dx<0?1:-1):0))});
+document.addEventListener("keydown",e=>{if(V.v!=="exam"||(V.E.done&&V.rv==null)||e.target.closest("input"))return;if(e.key==="ArrowRight")xGo(V.E.i+1);else if(e.key==="ArrowLeft")xGo(V.E.i-1)});
+app.addEventListener("touchcancel",()=>{if(XD){XD=null;xGo(V.E.i)}});
 function qvR(q,pick,liet){
   return `<div class="card" style="margin-top:12px" id="r-${q.n}">
   <p class="note" style="margin:0">Câu ${q.n}${liet?` · <span class="tag red">Điểm liệt</span>`:""}${pick===undefined?` · <span class="tag">Bỏ trống</span>`:""}</p>
@@ -523,25 +650,54 @@ function qvR(q,pick,liet){
   ${q.o.map((o,j)=>`<div class="opt ${j===q.a?"right":j===pick?"wrong":""}">${j+1}. ${esc(o)}</div>`).join("")}
   ${pick!==q.a?`<div class="fb no">Nguyên lý: ${pOf(q.p).core}</div>`:""}</div>`;
 }
+/* ===== Luyện câu: 3 trang trượt, vuốt theo tay ===== */
+function dSlide(k){const L=V.L;if(k<0||k>=L.length)return `<section class="xs"></section>`;
+  const q=byN(L[k]),pick=V.pk[q.n],done=pick!==undefined;
+  return `<section class="xs" data-dk="${k}"><p class="note" style="margin:12px 16px 0">${k+1}/${L.length} · Câu ${q.n} · ${CH[q.c]}${LIET.includes(q.n)?` · <span class="tag red">Điểm liệt</span>`:""}${S.wc?.[q.n]?` · sai ${S.wc[q.n]} lần`:""}</p>
+  <div class="xq" style="padding-top:6px">${esc(q.q)}</div>${xImg(q,true)}
+  ${q.o.map((o,j)=>`<button class="xo ${done&&j===q.a?"right":""} ${done&&j===pick&&j!==q.a?"wrong":""}" data-dp="${j}" ${done?"disabled":""}><i></i><span>${j+1}. ${esc(o)}</span></button>`).join("")}
+  ${done?`<div class="fb ${pick===q.a?"":"no"}" style="margin:12px 16px"><b>${pick===q.a?"Đúng.":"Chưa đúng."}</b> Nguyên lý: ${pOf(q.p).core}</div>`:""}</section>`}
+const dWin=()=>dSlide(V.i-1)+dSlide(V.i)+dSlide(V.i+1);
+const dCls=n=>{const v=S.ans["c"+n];return v===true?"ok":v===false?"ng":""};
 function drill(){
   const L=V.L;
   if(!L.length)return `<div class="stack"><button class="back" data-go="${V.from||"home"}">← Quay lại</button><h2>${V.title}</h2><div class="card"><p style="margin:0">${V.empty||"Chưa có câu nào ở mục này."}</p></div></div>`;
-  const q=byN(L[V.i]),pick=V.pk[q.n],done=pick!==undefined,sel=V.sel;
-  const ok=L.filter(n=>S.ans["c"+n]===true).length;
-  return `<div class="stack" style="gap:10px"><button class="back" data-go="${V.from||"home"}">← Quay lại</button>
-  <div class="lrow"><h2>${V.title}</h2><span class="note" id="okn">Đúng ${ok}/${L.length}</span></div>
-  <div class="qgrid strip" id="strip">${L.map((n,i)=>{const v=S.ans["c"+n];return `<button data-drgo="${i}" class="${v===true?"ok":v===false?"ng":""} ${i===V.i?"cur":""}" aria-label="Câu ${i+1}">${i+1}</button>`}).join("")}</div>
-  <div class="card" id="qc">
-  <p class="note" style="margin:0">${V.i+1}/${L.length} · Câu ${q.n} · ${CH[q.c]}${LIET.includes(q.n)?` · <span class="tag red">Điểm liệt</span>`:""}${S.wc?.[q.n]?` · sai ${S.wc[q.n]} lần`:""}</p>
-  ${qimg(q)}
-  <p style="font-weight:600;margin:8px 0 0">${esc(q.q)}</p>
-  ${q.o.map((o,j)=>{let c="";if(done){if(j===q.a)c="right";else if(j===pick)c="wrong"}else if(sel===j)c="sel";return `<button class="opt ${c}" data-dr="${j}" ${done?"disabled":""}>${j+1}. ${esc(o)}</button>`}).join("")}
-  ${done?`<div class="fb ${pick===q.a?"":"no"}"><b>${pick===q.a?"Đúng.":"Chưa đúng."}</b> Nguyên lý: ${pOf(q.p).core}</div>`:""}</div>
-  ${L.length>30?`<input type="number" inputmode="numeric" id="jump" placeholder="Nhảy tới câu thứ… (1–${L.length})" style="font:inherit;min-height:48px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%">`:""}
-  <div class="dock"><button class="btn ghost" data-drgo="${V.i-1}" ${V.i?"":"disabled"}>← Câu trước</button>
-  ${done?`<button class="btn" data-drgo="${V.i+1}" ${V.i<L.length-1?"":"disabled"}>Câu sau →</button>`:`<button class="btn" data-drok="1" ${sel===undefined?"disabled style='opacity:.45'":""}>Xác nhận</button>`}</div><div class="dockpad"></div>
-  </div>`;
+  const ok=L.filter(n=>S.ans["c"+n]===true).length,big=L.length>30;
+  return `<div class="xm"><div class="xin">
+  <div class="xhd"><button class="xic" data-go="${V.from||"home"}" aria-label="Quay lại">‹</button><b style="text-align:left">${esc(V.title)}</b><span class="xpill" id="okn">Đúng ${ok}/${L.length}</span></div>
+  <div class="dstrip" id="strip">${L.map((n,i)=>`<button data-dg="${i}" class="${dCls(n)} ${i===V.i?"cur":""}">${i+1}</button>`).join("")}</div>
+  <div class="xvp" id="dvp"><div class="xtr" id="dtr" style="transform:translateX(-100%)">${dWin()}</div></div>
+  <div class="xft xnav"><button class="xic" data-dstep="-1" ${V.i?"":"disabled"} aria-label="Câu trước">‹</button>
+  ${big?`<label class="djump">Câu <input id="jump" type="number" inputmode="numeric" min="1" max="${L.length}" value="${V.i+1}"> /${L.length}</label>`:`<span id="dpos">Câu ${V.i+1}/${L.length}</span>`}
+  <button class="xic" data-dstep="1" ${V.i<L.length-1?"":"disabled"} aria-label="Câu sau">›</button></div></div></div>`;
 }
+let DA=false;
+function dSync(){const L=V.L,i=V.i;
+  document.querySelectorAll("#strip .cur").forEach(b=>b.classList.remove("cur"));
+  const sb=document.querySelector(`#strip [data-dg="${i}"]`);if(sb){sb.classList.add("cur");const st=document.getElementById("strip");const L2=sb.offsetLeft-st.offsetLeft-st.clientWidth/2+sb.offsetWidth/2;st.scrollTo({left:L2,behavior:Math.abs(L2-st.scrollLeft)<st.clientWidth*1.5?"smooth":"auto"})}
+  const p=document.getElementById("dpos");if(p)p.textContent=`Câu ${i+1}/${L.length}`;const j=document.getElementById("jump");if(j&&document.activeElement!==j)j.value=i+1;
+  const pb=document.querySelector('[data-dstep="-1"]'),nb=document.querySelector('[data-dstep="1"]');if(pb)pb.disabled=!i;if(nb)nb.disabled=i>=L.length-1;
+  try{preload(L.slice(Math.max(0,i-2),i+6))}catch(e){}}
+function dGo(ni){const L=V.L;ni=Math.max(0,Math.min(L.length-1,ni));const tr=document.getElementById("dtr");if(!tr||DA)return;
+  const step=ni-V.i;
+  if(Math.abs(step)!==1){V.i=ni;tr.style.transition="none";tr.style.transform="translateX(-100%)";tr.innerHTML=dWin();dSync();return}
+  DA=true;tr.style.transition="transform .28s cubic-bezier(.2,.8,.2,1)";tr.style.transform=`translateX(${step>0?-200:0}%)`;
+  let fin=false;const end=()=>{if(fin)return;fin=true;tr.removeEventListener("transitionend",end);V.i=ni;tr.style.transition="none";tr.innerHTML=dWin();tr.style.transform="translateX(-100%)";void tr.offsetWidth;DA=false;dSync()};
+  tr.addEventListener("transitionend",end);setTimeout(end,400);V.i=ni;dSync();V.i=ni-step}
+function dBack(){const tr=document.getElementById("dtr");if(!tr)return;tr.style.transition="transform .22s ease-out";tr.style.transform="translateX(-100%)"}
+function dPick(j){const q=byN(V.L[V.i]);if(V.pk[q.n]!==undefined)return;V.pk[q.n]=j;setA(q,j===q.a);if(j!==q.a){S.wc=S.wc||{};S.wc[q.n]=(S.wc[q.n]||0)+1}save();
+  const s=document.querySelector(`.xs[data-dk="${V.i}"]`);if(s){const y=s.scrollTop;s.outerHTML=dSlide(V.i);const n2=document.querySelector(`.xs[data-dk="${V.i}"]`);if(n2)n2.scrollTop=y}
+  const sb=document.querySelector(`#strip [data-dg="${V.i}"]`);if(sb){sb.classList.remove("ok","ng");sb.classList.add(j===q.a?"ok":"ng")}
+  const okn=document.getElementById("okn");if(okn)okn.textContent=`Đúng ${V.L.filter(n=>S.ans["c"+n]===true).length}/${V.L.length}`}
+let DD=null;
+app.addEventListener("touchstart",e=>{if(V.v!=="drill"||DA)return;const vp=e.target.closest("#dvp");if(!vp){DD=null;return}const t=e.touches[0];DD={x:t.clientX,y:t.clientY,t:Date.now(),w:vp.clientWidth,lock:null}},{passive:true});
+app.addEventListener("touchmove",e=>{if(!DD)return;const t=e.touches[0],dx=t.clientX-DD.x,dy=t.clientY-DD.y;
+  if(DD.lock==null){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;DD.lock=Math.abs(dx)>Math.abs(dy)?"x":"y"}
+  if(DD.lock!=="x")return;e.preventDefault();let d=dx;if((V.i===0&&dx>0)||(V.i===V.L.length-1&&dx<0))d=dx/3;DD.dx=d;
+  const tr=document.getElementById("dtr");tr.style.transition="none";tr.style.transform=`translateX(calc(-100% + ${d}px))`},{passive:false});
+app.addEventListener("touchend",()=>{if(!DD)return;const D=DD;DD=null;if(D.lock!=="x")return;const dx=D.dx||0,v=Math.abs(dx)/Math.max(1,Date.now()-D.t);
+  const go=(Math.abs(dx)>D.w*0.22||(v>0.45&&Math.abs(dx)>30))&&!((V.i===0&&dx>0)||(V.i===V.L.length-1&&dx<0));if(go)dGo(V.i+(dx<0?1:-1));else dBack()});
+app.addEventListener("touchcancel",()=>{if(DD){DD=null;dBack()}});
 function chap(){
   const P0=pool();
   return `<div class="stack"><button class="back" data-go="home">← Ôn tập truyền thống</button><h2>Ôn tập câu hỏi</h2>
@@ -746,7 +902,7 @@ const TR={home:1,sets:1,exam:1,drill:1,chap:1,sign:1,tip:1,conn:1,hist:1,hist1:1
 function startDrill(title,L,o={}){V={v:"drill",title,L,i:o.i||0,pk:{},from:o.from||"home",empty:o.empty};render()}
 function tile(id){
   const P0=pool();
-  if(id==="rand"){V={v:"exam",E:makeExam(null)};render();return}
+  if(id==="rand"){V={v:"pre",set:null};render();return}
   if(id==="sets"){V={v:"sets"};render();return}
   if(id==="wrong")return startDrill("Các câu bị sai",P0.filter(q=>S.ans[k(q)]===false).map(q=>q.n),{empty:"Bạn chưa có câu nào làm sai. Làm đề hoặc ôn tập trước, câu sai sẽ tự gom về đây."});
   if(id==="chap"){V={v:"chap"};render();return}
@@ -779,7 +935,7 @@ app.addEventListener("click",e=>{
   if(d.q){const q=Q.find(x=>x.n===+d.q),j=+d.k;V.pk[q.n]=j;setA(q,j===q.a);if(j!==q.a){S.wc=S.wc||{};S.wc[q.n]=(S.wc[q.n]||0)+1}save();render();document.getElementById("q-"+q.n)?.scrollIntoView({block:"center"});return}
   if(d.next){pickNext();render();document.getElementById("q-"+V.cur.n)?.scrollIntoView({block:"center"});return}
   if(d.tile){tile(d.tile);return}
-  if(d.set!==undefined){V={v:"exam",E:makeExam(+d.set)};render();return}
+  if(d.set!==undefined){V={v:"pre",set:+d.set};render();return}
   if(d.ex!==undefined){V.E.sel=+d.ex;markSel("ex",+d.ex);return}
   if(d.exok){const E=V.E;if(E.sel===undefined)return;E.ans[E.qs[E.i]]=E.sel;if(E.i<E.qs.length-1){E.i++;E.sel=E.ans[E.qs[E.i]]}render();return}
   if(d.exgo!==undefined){V.E.i=+d.exgo;V.E.sel=V.E.ans[V.E.qs[V.E.i]];render();return}
@@ -792,7 +948,21 @@ app.addEventListener("click",e=>{
   if(d.nnote){delete S.note;save();render();return}
   if(d.exrev2!==undefined){document.getElementById("r-"+d.exrev2)?.scrollIntoView({block:"start"});return}
   if(d.exrev!==undefined){document.getElementById("r-"+V.E.qs[+d.exrev])?.scrollIntoView({block:"start"});return}
-  if(d.retry){V={v:"exam",E:V.E.set!=null?makeExam(V.E.set):makeExam(null)};render();return}
+  if(d.retry){const m=V.E.mode,E=V.E.set!=null?makeExam(V.E.set):makeExam(null);E.mode=m;V={v:"exam",E};render();return}
+  if(d.xmode){S.exMode=d.xmode;save();document.querySelectorAll("[data-xmode]").forEach(b=>b.classList.toggle("on",b.dataset.xmode===d.xmode));return}
+  if(d.xstart){const E=makeExam(V.set);E.mode=S.exMode||"sau";V={v:"exam",E};render();return}
+  if(d.dp!==undefined){dPick(+d.dp);return}
+  if(d.dg!==undefined){dGo(+d.dg);return}
+  if(d.dstep){dGo(V.i+(+d.dstep));return}
+  if(d.xo){const [i,j]=d.xo.split(",").map(Number);xPick(i,j);return}
+  if(d.xg!==undefined){xGo(+d.xg);return}
+  if(d.xstep){xGo(V.E.i+(+d.xstep));return}
+  if(d.xsheet){xSheet(true);return}
+  if(d.xs){const a=d.xs;if(a==="cont"){xSheet(false);return}if(a==="sub"){submit();render();return}
+    if(a==="save"){keepCur();V={v:"home"};render();return}if(a==="drop"){if(!t.dataset.sure){t.dataset.sure=1;t.textContent="Bấm lần nữa để bỏ bài, không lưu";return}V={v:"home"};delete S.cur;save();render();return}}
+  if(d.xback){V.rv=null;render();return}
+  if(d.xf){V.rf=d.xf;render();return}
+  if(d.xr!==undefined){V.rv=+d.xr;render();return}
   if(d.dr!==undefined){V.sel=+d.dr;markSel("dr",+d.dr);return}
   if(d.drok){if(V.sel===undefined)return;const q=byN(V.L[V.i]),j=V.sel;V.sel=undefined;V.pk[q.n]=j;setA(q,j===q.a);if(j!==q.a){S.wc=S.wc||{};S.wc[q.n]=(S.wc[q.n]||0)+1}save();
     document.querySelectorAll("[data-dr]").forEach(b=>{const x=+b.dataset.dr;b.disabled=true;b.classList.remove("sel");if(x===q.a)b.classList.add("right");else if(x===j)b.classList.add("wrong")});
@@ -805,14 +975,10 @@ app.addEventListener("click",e=>{
   if(d.signq!==undefined){startDrill("Các biển báo",pool().filter(q=>q.c===5).map(q=>q.n),{i:+d.signq,from:"sign"});return}
   if(d.more){V.lim=(V.lim||(V.v==="sign"?24:20))+(V.v==="sign"?24:20);const y=window.scrollY;render();window.scrollTo(0,y);return}
 });
-let SW=null;
-app.addEventListener("touchstart",e=>{if(!(V.v==="exam"&&!V.E.done)&&V.v!=="drill"){SW=null;return}if(e.target.closest(".strip,input")){SW=null;return}const t=e.touches[0];SW={x:t.clientX,y:t.clientY,t:Date.now()}},{passive:true});
-app.addEventListener("touchend",e=>{if(!SW)return;const t=e.changedTouches[0],dx=t.clientX-SW.x,dy=t.clientY-SW.y,dt=Date.now()-SW.t;SW=null;
-  if(Math.abs(dx)<70||Math.abs(dy)>Math.abs(dx)*0.6||dt>700)return;const step=dx<0?1:-1;
-  if(V.v==="exam"){const E=V.E,ni=E.i+step;if(ni<0||ni>=E.qs.length)return;E.i=ni;E.sel=E.ans[E.qs[ni]];render()}
-  else if(V.v==="drill"&&V.L.length){const ni=V.i+step;if(ni<0||ni>=V.L.length)return;V.i=ni;V.sel=undefined;render()}},{passive:true});
 app.addEventListener("keydown",e=>{if(e.target.id==="pw"&&e.key==="Enter")document.querySelector("[data-unlock]")?.click()});
-app.addEventListener("change",e=>{if(e.target.id!=="jump")return;const v=+e.target.value;if(v>=1&&v<=V.L.length){V.i=v-1;V.sel=undefined;render()}});
+app.addEventListener("change",e=>{if(e.target.id!=="jump")return;const v=+e.target.value;if(v>=1&&v<=V.L.length){e.target.blur();dGo(v-1)}});
+/* khoá phóng to/thu nhỏ màn hình */
+document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});
 app.addEventListener("input",e=>{if(e.target.id!=="s")return;V.s=e.target.value;V.lim=20;
   const pos=e.target.selectionStart;render();const s=document.getElementById("s");s.focus();s.setSelectionRange(pos,pos)});
 
