@@ -2,7 +2,9 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<style>html{touch-action:manipulation;-webkit-text-size-adjust:100%}input,select,textarea,input.f,select.f,textarea.f{font-size:16px!important}</style>
+<script>document.addEventListener("gesturestart",e=>e.preventDefault());document.addEventListener("touchmove",e=>{if(e.touches.length>1)e.preventDefault()},{passive:false});</script>
 <title>HOMei – Giáo viên dạy lái</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1295,6 +1297,35 @@ document.addEventListener('click',async e=>{const el=e.target.closest('[data-a]'
  else if(a==='pvDelGo'){const f=$('#df').elements;if(String(f.ok.value).trim().toUpperCase()!=='XOA'){toast('Gõ XOA để xác nhận');return}el.disabled=true;el.textContent='Đang xoá…';
   if(PRIV()){try{await HMC.deleteAll(f.pw?f.pw.value:'')}catch(err){el.disabled=false;el.textContent='Xoá vĩnh viễn';toast(err&&/password|credential/.test(err.code||'')?'Mật khẩu không đúng':'Chưa xoá được: '+(err.code||err.message||err))}}
   else{try{localStorage.clear()}catch{}location.hash='';location.reload()}}});
+
+/* ---------- Nhập học viên từ bảng tính (file .json do HOMei chuẩn bị) ---------- */
+const _toiIm=V.toi;
+V.toi=()=>{const h=_toiIm();if(isTp())return h;const k='<button class="btn l full" data-a="tab" data-k="dulieu">';
+ return h.includes(k)?h.replace(k,'<button class="btn l full" data-a="imOpen" style="margin-bottom:8px">Nhập học viên từ bảng tính ›</button>'+k):h};
+let IMP=null;
+const imKey=(n,p)=>String(n||'').toLowerCase().normalize('NFC').replace(/\s+/g,' ').trim()+'|'+String(p||'').replace(/\D/g,'');
+function imParse(txt){const o=JSON.parse(txt);if(!o||o.homei_import!==1||!Array.isArray(o.hv))throw new Error('File không đúng mẫu nhập của HOMei');
+ const have=new Set(D.hv.map(h=>imKey(h.name,h.phone)));let dup=0;const list=[];
+ for(const r of o.hv){if(!r||!String(r.name||'').trim())continue;if(have.has(imKey(r.name,r.phone))){dup++;continue}list.push(r)}
+ const fee=list.reduce((a,r)=>a+(+r.fee||0),0),paid=list.reduce((a,r)=>a+(r.pay||[]).reduce((x,y)=>x+(+y||0),0),0);
+ return{src:o.src||'bảng tính',date:o.date||TODAY(),list,dup,fee,paid,owe:list.reduce((a,r)=>a+Math.max(0,(+r.fee||0)-(r.pay||[]).reduce((x,y)=>x+(+y||0),0)),0),nOwe:list.filter(r=>(+r.fee||0)>(r.pay||[]).reduce((x,y)=>x+(+y||0),0)).length}}
+function imView(){const last=D.imp&&D.imp[D.imp.length-1];
+ const pv=IMP?`<div class="card" style="padding:2px 14px;margin-top:10px">${[['Học viên sẽ nhập',IMP.list.length],['Đã có trong HOMei (bỏ qua)',IMP.dup],['Tổng học phí',money(IMP.fee)],['Đã đóng',money(IMP.paid)],['Còn thiếu',money(IMP.owe)+' · '+IMP.nOwe+' người']].map(([l,v])=>`<div class="li"><div style="flex:1;font-size:13px">${l}</div><b class="sm">${v}</b></div>`).join('')}</div>
+  <div class="sm muted" style="margin-top:8px;line-height:1.5">Các khoản đã đóng được ghi vào Thu chi với ngày ${esc(IMP.date)}, ghi chú "nhập từ bảng tính". Khoá, ngày sinh, ghi chú cũ nằm trong phần ghi chú của từng học viên.</div>`:'';
+ return `<div class="sm" style="line-height:1.5">Chọn file <b>.json</b> mà bạn đã tải về. Dữ liệu chỉ được đọc trên máy này${typeof HMC!=='undefined'&&HMC.enc&&HMC.enc()?', rồi mã hoá như mọi dữ liệu khác':''}.</div>
+ <input type="file" id="imFile" accept=".json,application/json,text/plain" style="margin-top:10px;width:100%">${pv}
+ ${last?`<div class="sm muted" style="margin-top:12px">Lần nhập gần nhất: ${last.n} học viên, ${esc(last.at)}. <button type="button" class="btn s l" data-a="imUndo" style="margin-top:6px">Huỷ lần nhập đó</button></div>`:''}`}
+function imOpenD(){openD('Nhập học viên từ bảng tính',imView(),`<button type="button" class="btn l" data-a="close">Đóng</button>${IMP&&IMP.list.length?`<button type="button" class="btn" data-a="imGo">Nhập ${IMP.list.length} học viên</button>`:''}`)}
+document.addEventListener('change',e=>{if(e.target.id!=='imFile')return;const f=e.target.files&&e.target.files[0];if(!f)return;
+ const rd=new FileReader();rd.onload=()=>{try{IMP=imParse(String(rd.result));imOpenD()}catch(err){IMP=null;toast(err.message||'Không đọc được file')}};rd.readAsText(f)});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const a=el.dataset.a;if(!/^im[A-Z]/.test(a))return;
+ if(a==='imOpen'){IMP=null;imOpenD()}
+ else if(a==='imGo'){if(!IMP)return;const ids=[],tids=[],t=TODAY();
+  IMP.list.forEach(r=>{const h={id:uid('h'),name:String(r.name).trim(),phone:String(r.phone||''),hang:['B1','B2','C1','C'].includes(r.hang)?r.hang:'B2',fee:Math.max(0,+r.fee||0),paid:0,start:t,dat:0,lt:0,ltLast:'',status:r.st==='dung'?'dung':'hoc',note:String(r.note||''),xe:'',gv:''};
+   D.hv.push(h);ids.push(h.id);(r.pay||[]).forEach((amt,i)=>{amt=+amt||0;if(amt>0){const z={id:uid('t'),hv:h.id,date:IMP.date,amt,note:'Học phí đợt '+(i+1)+' (nhập từ bảng tính)'};D.thu.push(z);tids.push(z.id)}})});
+  D.imp=D.imp||[];D.imp.push({at:t,src:IMP.src,n:ids.length,ids,tids});const n=ids.length;IMP=null;save();dlg.close();render();toast('Đã nhập '+n+' học viên')}
+ else if(a==='imUndo'){const L=D.imp&&D.imp[D.imp.length-1];if(!L)return;if(!el.dataset.sure){el.dataset.sure=1;el.textContent='Bấm lần nữa để xoá '+L.n+' học viên vừa nhập';return}
+  const I=new Set(L.ids),T=new Set(L.tids);D.hv=D.hv.filter(h=>!I.has(h.id));D.thu=D.thu.filter(z=>!T.has(z.id));D.imp.pop();save();dlg.close();render();toast('Đã huỷ lần nhập')}});
 
 
 /* ---------- bản thật ---------- */
